@@ -105,7 +105,7 @@ pub(crate) fn sidebar_titlebar(app: &App) -> Element<'_, Message> {
         // icon's box keeps the header's icons on one 32 px pitch.
         .push(
             iced::widget::container(crate::sidebar_view::import_button(app))
-                .width(Length::Fixed(28.0)),
+                .width(Length::Fixed(enzui_iced_theme::control_scale::control_px(28.0))),
         )
         .push(
             enz_toolbar_icon("action.add", Message::FormOpenAdd)
