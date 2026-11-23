@@ -27,6 +27,13 @@ pub(crate) fn classify_event(
     if let iced::Event::Window(iced::window::Event::Resized(size)) = event {
         return Some(Message::WindowResized(size));
     }
+    // phone Back, whatever widget took the key
+    if let iced::Event::Keyboard(iced::keyboard::Event::KeyPressed { key, modifiers, .. }) = &event
+        && enzui_iced_widgets::phone::is_phone()
+        && enzui_iced_widgets::phone::is_back_key(key, *modifiers)
+    {
+        return Some(Message::PhoneBack);
+    }
     if status == iced::event::Status::Ignored
         && let iced::Event::Keyboard(key) = &event
         && let Some(command) = crate::shortcuts::dispatch(key)

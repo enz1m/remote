@@ -36,6 +36,8 @@ pub enum Message {
     ToggleImportMenu,
     CloseImportMenu,
     CloseTitlebarOverflow,
+    /// Phone: the system Back (Alt+Left from the compositor)
+    PhoneBack,
     ToggleGroup(String),
     /// Expand or collapse the Favorites pseudo-group. Distinct
     /// from [`Self::ToggleGroup`] because Favorites uses inverted default semantics
@@ -509,6 +511,7 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::ToggleImportMenu => "ToggleImportMenu",
             Self::CloseImportMenu => "CloseImportMenu",
             Self::CloseTitlebarOverflow => "CloseTitlebarOverflow",
+            Self::PhoneBack => "PhoneBack",
             Self::ToggleGroup(..) => "ToggleGroup",
             Self::ToggleFavorites => "ToggleFavorites",
             Self::NoOp => "NoOp",

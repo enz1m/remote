@@ -218,6 +218,11 @@ impl Picker {
         self.active.is_some()
     }
 
+    /// The in-app (phone) chooser is on screen
+    pub fn fallback_is_open(&self) -> bool {
+        self.session.is_fallback_open()
+    }
+
     pub fn begin(
         &mut self,
         target: TransferTarget,
