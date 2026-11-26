@@ -151,8 +151,11 @@ pub fn present<'a>(app: &'a App, background: Element<'a, Message>) -> Element<'a
     };
     let enz = &app.enz_theme;
 
+    // a phone's dialog title is the one-line app-bar title (a two-line band would keep it small)
     let title = enz_window_title(form.title())
-        .subtitle(if form.editing.is_some() {
+        .subtitle(if enzui_iced_widgets::phone::is_phone() {
+            ""
+        } else if form.editing.is_some() {
             "Saved connection"
         } else {
             "Add a saved connection"
