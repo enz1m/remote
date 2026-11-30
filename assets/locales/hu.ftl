@@ -1,0 +1,100 @@
+remote-connections = Kapcsolatok
+remote-new-connection = Új kapcsolat
+remote-search-connections = Kapcsolatok keresése…
+remote-import = Importálás
+remote-import-export-tooltip = Kapcsolatok importálása vagy exportálása
+remote-edit = Szerkesztés
+remote-cancel = Mégse
+remote-save = Mentés
+remote-delete = Törlés
+remote-connect = Kapcsolódás
+remote-disconnect = Kapcsolat bontása
+remote-retry = Újra
+remote-forget = Elfelejtés
+remote-remove = Eltávolítás
+remote-name = Név
+remote-host = Kiszolgáló
+remote-port = Port
+remote-username = Felhasználónév
+remote-password = Jelszó
+remote-connection = Kapcsolat
+remote-credentials = Hitelesítő adatok
+remote-jump-host = Köztes kiszolgáló
+remote-jump-port = Köztes kiszolgáló portja
+remote-jump-username = Köztes kiszolgáló felhasználóneve
+remote-display = Kijelző
+remote-ssh-tunnel = SSH-alagút
+remote-port-forwarding = Porttovábbítás
+remote-go-up = Ugrás fel
+remote-refresh = Frissítés
+remote-close-browser = Böngésző bezárása
+remote-upload-file = Fájl feltöltése
+remote-ask-where-to-save = Kérdezze meg a letöltés helyét
+remote-save-screenshot = Képernyőkép mentése…
+remote-cancel-transfer = Átvitel megszakítása
+remote-remote-directory = Távoli könyvtár
+remote-connect-to-the-typed-address = Kapcsolódás a beírt címhez
+remote-send-clipboard-as-keystrokes = Vágólap küldése billentyűleütésként
+remote-remove-saved-ssh-password = Mentett SSH-jelszó törlése
+remote-saved-ssh-password = Mentett SSH-jelszó
+remote-quick-connect = Gyors csatlakozás
+remote-saving-credentials = Hitelesítő adatok mentése
+remote-save-disconnect = Mentés és kapcsolat bontása
+remote-remote-desktop-rdp = Távoli asztal (.rdp)…
+remote-remmina-profile = Remmina-profil…
+remote-remote-profiles-json = Remote-profilok (.json)…
+remote-export-all-profiles = Összes profil exportálása…
+remote-keyboard-shortcuts = Gyorsbillentyűk
+remote-focus-session = Fókusz a munkamenetre
+remote-not-in-build = Ebben a kiadásban nem érhető el
+remote-edit-menu = Szerkesztés…
+remote-wake = Ébresztés (WoL)
+remote-remove-favorite = Eltávolítás a kedvencekből
+remote-add-favorite = Hozzáadás a kedvencekhez
+remote-duplicate = Másolat készítése
+remote-desktop-input = Távoli asztal vezérlése. A billentyűzet felszabadítása: Ctrl+Alt+Shift+Escape
+remote-recent-header = Legutóbbi kapcsolatok
+remote-recent-blurb = Csatlakozzon újra egy nemrég használt kiszolgálóhoz, vagy mentse kapcsolatként.
+remote-save-no-session = Mentés kapcsolatként (munkamenet nélkül)
+remote-not-saved = nincs elmentve
+remote-clear-recents = Összes törlése
+remote-enter-details = Adatok megadása…
+remote-no-recents = Nincsenek legutóbbi kapcsolatok
+remote-no-recents-body = Itt jelennek meg a kiszolgálók, amelyekhez csatlakozik.
+remote-address = Cím
+remote-address-placeholder = gépnév vagy gépnév:port
+remote-address-schemes = gépnév, gépnév:port vagy { $schemes } URI
+remote-connect-endpoint = Csatlakozás ehhez: { $endpoint }
+remote-retry-endpoint = Mentés újrapróbálása: { $endpoint }
+remote-forget-endpoint = Elfelejtés: { $endpoint }
+remote-address-empty = Adjon meg gépnevet, gépnév:port párost vagy kapcsolati URI-t.
+remote-address-no-host = A cím nem tartalmaz gépnevet.
+remote-address-scheme-error = A(z) „{ $scheme }” nem kapcsolati séma.
+remote-address-port-error = A(z) „{ $port }” nem érvényes portszám.
+remote-address-protocol-error = { $protocol }: ebben a kiadásban nem érhető el.
+remote-just-now = épp most
+remote-minutes-ago = { $count ->
+    [one] { $count } perce
+   *[other] { $count } perce
+    }
+remote-hours-ago = { $count ->
+    [one] { $count } órája
+   *[other] { $count } órája
+    }
+remote-days-ago = { $count ->
+    [one] { $count } napja
+   *[other] { $count } napja
+    }
+remote-rustdesk-peer-key = A megbízható partner nyilvános kulcsa
+remote-rustdesk-peer-key-hint = Opcionális Base64-kódolású Ed25519-kulcs védett végponthoz. Kulcs megadása esetén a rendszer megtagadja a váltást titkosítatlan kapcsolatra. A közvetlen IP-kapcsolat alapból titkosítatlan, és külön jóváhagyást igényel.
+remote-rustdesk-peer-id = Partnerazonosító (közvetlen elérésnél elhagyható)
+remote-moonlight-pin = Párosítási PIN-kód
+remote-moonlight-pair-hint = Az első párosításhoz adja meg ugyanazt a négyjegyű PIN-kódot itt és a Sunshine-kiszolgáló párosítási oldalán. A későbbi kapcsolatok a párosított azonosítót használják.
+remote-moonlight-app-id = Sunshine asztali alkalmazásazonosító (opcionális)
+remote-moonlight-app-id-hint = Hagyja üresen a kiszolgáló Asztal alkalmazásának kiválasztásához. Egy aktív alkalmazás folytatásához adja meg az alábbi médiaengedélyt.
+remote-moonlight-pair-again = Újrapárosítás ezzel a kiszolgálóval
+remote-moonlight-pair-again-hint = A PIN-kód a következő kapcsolatnál lesz használva. A meglévő azonosító a sikeres újrapárosításig megmarad.
+remote-native-copy-ready = Távoli szöveg másolva. Beilleszthető.
+remote-vnc-sharing-username = Megosztási felhasználónév
+remote-vnc-fingerprint = Tanúsítvány ujjlenyomata
+remote-vnc-fingerprint-hint = Másolja be a megosztást végző kiszolgálón látható SHA-256-ujjlenyomatot. Hagyja üresen, ha a rendszer tanúsítványkiadóit szeretné használni és ellenőrizni szeretné a gépnevet.

@@ -1,0 +1,100 @@
+remote-connections = Verbindingen
+remote-new-connection = Nieuwe verbinding
+remote-search-connections = Verbindingen zoeken…
+remote-import = Importeren
+remote-import-export-tooltip = Verbindingen importeren of exporteren
+remote-edit = Bewerken
+remote-cancel = Annuleren
+remote-save = Opslaan
+remote-delete = Verwijderen
+remote-connect = Verbinden
+remote-disconnect = Verbinding verbreken
+remote-retry = Opnieuw proberen
+remote-forget = Vergeten
+remote-remove = Verwijderen
+remote-name = Naam
+remote-host = Host
+remote-port = Poort
+remote-username = Gebruikersnaam
+remote-password = Wachtwoord
+remote-connection = Verbinding
+remote-credentials = Aanmeldgegevens
+remote-jump-host = Tussenhost
+remote-jump-port = Poort van tussenhost
+remote-jump-username = Gebruikersnaam voor tussenhost
+remote-display = Scherm
+remote-ssh-tunnel = SSH-tunnel
+remote-port-forwarding = Poortdoorsturing
+remote-go-up = Omhoog
+remote-refresh = Vernieuwen
+remote-close-browser = Browser sluiten
+remote-upload-file = Bestand uploaden
+remote-ask-where-to-save = Vragen waar downloads worden opgeslagen
+remote-save-screenshot = Schermafbeelding opslaan…
+remote-cancel-transfer = Overdracht annuleren
+remote-remote-directory = Externe map
+remote-connect-to-the-typed-address = Verbinden met het ingevoerde adres
+remote-send-clipboard-as-keystrokes = Klembordinhoud als toetsaanslagen verzenden
+remote-remove-saved-ssh-password = Opgeslagen SSH-wachtwoord verwijderen
+remote-saved-ssh-password = Opgeslagen SSH-wachtwoord
+remote-quick-connect = Snel verbinden
+remote-saving-credentials = Aanmeldgegevens opslaan
+remote-save-disconnect = Opslaan en verbinding verbreken
+remote-remote-desktop-rdp = Extern bureaublad (.rdp)…
+remote-remmina-profile = Remmina-profiel…
+remote-remote-profiles-json = Remote-profielen (.json)…
+remote-export-all-profiles = Alle profielen exporteren…
+remote-keyboard-shortcuts = Sneltoetsen
+remote-focus-session = Sessie activeren
+remote-not-in-build = Niet beschikbaar in deze versie
+remote-edit-menu = Bewerken…
+remote-wake = Activeren (WoL)
+remote-remove-favorite = Uit favorieten verwijderen
+remote-add-favorite = Toevoegen aan favorieten
+remote-duplicate = Dupliceren
+remote-desktop-input = Invoer voor extern bureaublad. Gebruik Ctrl+Alt+Shift+Escape om het toetsenbord vrij te geven.
+remote-recent-header = Recente verbindingen
+remote-recent-blurb = Maak opnieuw verbinding met een recente host of sla de host op als verbinding.
+remote-save-no-session = Opslaan als verbinding (zonder sessie)
+remote-not-saved = niet opgeslagen
+remote-clear-recents = Alles wissen
+remote-enter-details = Gegevens invoeren…
+remote-no-recents = Geen recente verbindingen
+remote-no-recents-body = Hier verschijnen de hosts waarmee u verbinding maakt.
+remote-address = Adres
+remote-address-placeholder = host of host:poort
+remote-address-schemes = host, host:poort of een { $schemes }-URI
+remote-connect-endpoint = Verbinden met { $endpoint }
+remote-retry-endpoint = Opnieuw proberen { $endpoint } op te slaan
+remote-forget-endpoint = { $endpoint } vergeten
+remote-address-empty = Voer een host, host:poort of verbindings-URI in.
+remote-address-no-host = Dit adres bevat geen host.
+remote-address-scheme-error = ‘{ $scheme }’ is geen verbindingsschema.
+remote-address-port-error = ‘{ $port }’ is geen geldig poortnummer.
+remote-address-protocol-error = { $protocol }: niet beschikbaar in deze versie.
+remote-just-now = zojuist
+remote-minutes-ago = { $count ->
+    [one] { $count } minuut geleden
+   *[other] { $count } minuten geleden
+    }
+remote-hours-ago = { $count ->
+    [one] { $count } uur geleden
+   *[other] { $count } uur geleden
+    }
+remote-days-ago = { $count ->
+    [one] { $count } dag geleden
+   *[other] { $count } dagen geleden
+    }
+remote-rustdesk-peer-key = Vertrouwde openbare sleutel van de andere host
+remote-rustdesk-peer-key-hint = Optionele Ed25519-sleutel in Base64 voor een beveiligd eindpunt. Met een ingestelde sleutel is terugvallen op een onversleutelde verbinding niet toegestaan. Standaard directe IP-toegang is onversleuteld en vereist uitdrukkelijke bevestiging.
+remote-rustdesk-peer-id = ID van de andere host (optioneel bij directe toegang)
+remote-moonlight-pin = Koppelingspincode
+remote-moonlight-pair-hint = Voer bij de eerste koppeling hier en op de koppelingspagina van de Sunshine-host dezelfde viercijferige pincode in. De gekoppelde identiteit wordt opnieuw gebruikt bij latere verbindingen.
+remote-moonlight-app-id = ID van de bureaubladapp van Sunshine (optioneel)
+remote-moonlight-app-id-hint = Laat leeg om de bureaubladapp van de host te kiezen. Om een actieve app te hervatten, is de mediatoestemming hieronder nodig.
+remote-moonlight-pair-again = Opnieuw koppelen met deze host
+remote-moonlight-pair-again-hint = Gebruikt de pincode bij de volgende verbinding. De huidige identiteit blijft behouden totdat de nieuwe koppeling is gelukt.
+remote-native-copy-ready = Externe tekst gekopieerd. U kunt die nu plakken.
+remote-vnc-sharing-username = Gebruikersnaam voor delen
+remote-vnc-fingerprint = Certificaatvingerafdruk
+remote-vnc-fingerprint-hint = Kopieer de SHA-256-vingerafdruk van de host die deelt. Laat leeg om de certificaatautoriteiten van het systeem te gebruiken en de hostnaam te controleren.

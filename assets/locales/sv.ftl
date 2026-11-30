@@ -1,0 +1,100 @@
+remote-connections = Anslutningar
+remote-new-connection = Ny anslutning
+remote-search-connections = Sök anslutningar …
+remote-import = Importera
+remote-import-export-tooltip = Importera eller exportera anslutningar
+remote-edit = Redigera
+remote-cancel = Avbryt
+remote-save = Spara
+remote-delete = Ta bort
+remote-connect = Anslut
+remote-disconnect = Koppla från
+remote-retry = Försök igen
+remote-forget = Glöm
+remote-remove = Ta bort
+remote-name = Namn
+remote-host = Värd
+remote-port = Port
+remote-username = Användarnamn
+remote-password = Lösenord
+remote-connection = Anslutning
+remote-credentials = Inloggningsuppgifter
+remote-jump-host = Mellanvärd
+remote-jump-port = Mellanvärdens port
+remote-jump-username = Användarnamn på mellanvärden
+remote-display = Skärm
+remote-ssh-tunnel = SSH-tunnel
+remote-port-forwarding = Portvidarebefordran
+remote-go-up = Gå upp en nivå
+remote-refresh = Uppdatera
+remote-close-browser = Stäng filbläddraren
+remote-upload-file = Ladda upp fil
+remote-ask-where-to-save = Fråga var hämtade filer ska sparas
+remote-save-screenshot = Spara skärmbild …
+remote-cancel-transfer = Avbryt överföring
+remote-remote-directory = Fjärrmapp
+remote-connect-to-the-typed-address = Anslut till den angivna adressen
+remote-send-clipboard-as-keystrokes = Skicka urklippet som tangenttryckningar
+remote-remove-saved-ssh-password = Ta bort sparat SSH-lösenord
+remote-saved-ssh-password = Sparat SSH-lösenord
+remote-quick-connect = Snabbanslutning
+remote-saving-credentials = Sparar inloggningsuppgifter
+remote-save-disconnect = Spara och koppla från
+remote-remote-desktop-rdp = Fjärrskrivbord (.rdp) …
+remote-remmina-profile = Remmina-profil …
+remote-remote-profiles-json = Remote-profiler (.json) …
+remote-export-all-profiles = Exportera alla profiler …
+remote-keyboard-shortcuts = Kortkommandon
+remote-focus-session = Fokusera session
+remote-not-in-build = Inte tillgängligt i den här versionen
+remote-edit-menu = Redigera …
+remote-wake = Väck (WoL)
+remote-remove-favorite = Ta bort från favoriter
+remote-add-favorite = Lägg till i favoriter
+remote-duplicate = Duplicera
+remote-desktop-input = Inmatning för fjärrskrivbord. Ctrl+Alt+Shift+Escape frigör tangentbordet.
+remote-recent-header = Senaste anslutningar
+remote-recent-blurb = Återanslut till en värd du nyligen anslöt till eller spara den som en anslutning.
+remote-save-no-session = Spara som anslutning (utan session)
+remote-not-saved = inte sparad
+remote-clear-recents = Rensa alla
+remote-enter-details = Ange uppgifter …
+remote-no-recents = Inga senaste anslutningar
+remote-no-recents-body = Värdar som du ansluter till visas här.
+remote-address = Adress
+remote-address-placeholder = värd eller värd:port
+remote-address-schemes = värd, värd:port eller en { $schemes }-URI
+remote-connect-endpoint = Anslut till { $endpoint }
+remote-retry-endpoint = Försök spara { $endpoint } igen
+remote-forget-endpoint = Glöm { $endpoint }
+remote-address-empty = Ange en värd, värd:port eller en anslutnings-URI.
+remote-address-no-host = Adressen saknar en värddel.
+remote-address-scheme-error = ”{ $scheme }” är inget anslutningsschema.
+remote-address-port-error = ”{ $port }” är inget giltigt portnummer.
+remote-address-protocol-error = { $protocol }: inte tillgängligt i den här versionen.
+remote-just-now = nyss
+remote-minutes-ago = { $count ->
+    [one] för { $count } minut sedan
+   *[other] för { $count } minuter sedan
+    }
+remote-hours-ago = { $count ->
+    [one] för { $count } timme sedan
+   *[other] för { $count } timmar sedan
+    }
+remote-days-ago = { $count ->
+    [one] för { $count } dag sedan
+   *[other] för { $count } dagar sedan
+    }
+remote-rustdesk-peer-key = Betrodd offentlig nyckel för motparten
+remote-rustdesk-peer-key-hint = Valfri Ed25519-nyckel i Base64 för en skyddad slutpunkt. Med en konfigurerad nyckel nekas övergång till okrypterad anslutning. Vanlig direkt IP-åtkomst är okrypterad och måste bekräftas uttryckligen.
+remote-rustdesk-peer-id = Motpartens ID (valfritt vid direktåtkomst)
+remote-moonlight-pin = Parkopplingskod
+remote-moonlight-pair-hint = Ange samma fyrsiffriga kod här och på Sunshine-värdens parkopplingssida första gången. Den parkopplade identiteten återanvänds vid senare anslutningar.
+remote-moonlight-app-id = ID för skrivbordsappen i Sunshine (valfritt)
+remote-moonlight-app-id-hint = Lämna tomt för att välja värdens skrivbordsapp. Om du vill återuppta en aktiv app krävs mediegodkännandet nedan.
+remote-moonlight-pair-again = Parkoppla med värden igen
+remote-moonlight-pair-again-hint = Koden används vid nästa anslutning. Den befintliga identiteten behålls tills parkopplingen lyckas.
+remote-native-copy-ready = Fjärrtexten har kopierats och kan klistras in.
+remote-vnc-sharing-username = Användarnamn för delning
+remote-vnc-fingerprint = Certifikatets fingeravtryck
+remote-vnc-fingerprint-hint = Kopiera SHA-256-fingeravtrycket som visas på värden som delar. Lämna tomt för att använda systemets certifikatutfärdare och kontrollera värdnamnet.

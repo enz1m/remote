@@ -2,6 +2,7 @@ remote-connections = Verbindungen
 remote-new-connection = Neue Verbindung
 remote-search-connections = Verbindungen suchen…
 remote-import = Importieren
+remote-import-export-tooltip = Verbindungen importieren oder exportieren
 remote-edit = Bearbeiten
 remote-cancel = Abbrechen
 remote-save = Speichern
@@ -84,6 +85,16 @@ remote-days-ago = { $count ->
     [one] vor { $count } Tag
    *[other] vor { $count } Tagen
     }
+remote-rustdesk-peer-key = Vertrauenswürdiger öffentlicher Schlüssel der Gegenstelle
+remote-rustdesk-peer-key-hint = Optionaler Ed25519-Schlüssel in Base64 für eine geschützte Gegenstelle. Wenn ein Schlüssel eingerichtet ist, werden unverschlüsselte Verbindungen abgelehnt. Der normale Direktzugriff per IP ist unverschlüsselt und muss ausdrücklich bestätigt werden.
+remote-rustdesk-peer-id = Kennung der Gegenstelle (optional beim Direktzugriff)
+remote-moonlight-pin = Kopplungs-PIN
+remote-moonlight-pair-hint = Geben Sie bei der ersten Kopplung hier und auf der Kopplungsseite des Sunshine-Hosts dieselbe vierstellige PIN ein. Bei späteren Verbindungen wird die gekoppelte Identität wiederverwendet.
+remote-moonlight-app-id = ID der Sunshine-Desktop-App (optional)
+remote-moonlight-app-id-hint = Lassen Sie das Feld leer, um die Desktop-App des Hosts auszuwählen. Zum Fortsetzen einer laufenden App ist unten die Freigabe für Medien erforderlich.
+remote-moonlight-pair-again = Erneut mit diesem Host koppeln
+remote-moonlight-pair-again-hint = Verwendet die PIN beim nächsten Verbindungsaufbau. Die bisherige Identität bleibt gültig, bis die neue Kopplung erfolgreich abgeschlossen ist.
+remote-native-copy-ready = Text von Remote kopiert. Sie können ihn jetzt einfügen.
 remote-vnc-sharing-username = Benutzername für die Freigabe
 remote-vnc-fingerprint = Zertifikat-Fingerabdruck
 remote-vnc-fingerprint-hint = Kopieren Sie den auf dem freigebenden Rechner angezeigten SHA-256-Fingerabdruck. Bleibt das Feld leer, werden die Zertifizierungsstellen des Systems und der Hostname geprüft.

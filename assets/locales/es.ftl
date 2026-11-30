@@ -1,0 +1,100 @@
+remote-connections = Conexiones
+remote-new-connection = Conexión nueva
+remote-search-connections = Buscar conexiones…
+remote-import = Importar
+remote-import-export-tooltip = Importar o exportar conexiones
+remote-edit = Editar
+remote-cancel = Cancelar
+remote-save = Guardar
+remote-delete = Eliminar
+remote-connect = Conectar
+remote-disconnect = Desconectar
+remote-retry = Reintentar
+remote-forget = Olvidar
+remote-remove = Quitar
+remote-name = Nombre
+remote-host = Host
+remote-port = Puerto
+remote-username = Nombre de usuario
+remote-password = Contraseña
+remote-connection = Conexión
+remote-credentials = Credenciales
+remote-jump-host = Host de salto
+remote-jump-port = Puerto de salto
+remote-jump-username = Usuario de salto
+remote-display = Pantalla
+remote-ssh-tunnel = Túnel SSH
+remote-port-forwarding = Reenvío de puertos
+remote-go-up = Subir
+remote-refresh = Actualizar
+remote-close-browser = Cerrar explorador
+remote-upload-file = Subir archivo
+remote-ask-where-to-save = Preguntar dónde guardar las descargas
+remote-save-screenshot = Guardar captura de pantalla…
+remote-cancel-transfer = Cancelar transferencia
+remote-remote-directory = Carpeta remota
+remote-connect-to-the-typed-address = Conectar a la dirección escrita
+remote-send-clipboard-as-keystrokes = Enviar el portapapeles como pulsaciones de teclas
+remote-remove-saved-ssh-password = Quitar la contraseña SSH guardada
+remote-saved-ssh-password = Contraseña SSH guardada
+remote-quick-connect = Conexión rápida
+remote-saving-credentials = Guardando credenciales
+remote-save-disconnect = Guardar y desconectar
+remote-remote-desktop-rdp = Escritorio remoto (.rdp)…
+remote-remmina-profile = Perfil de Remmina…
+remote-remote-profiles-json = Perfiles de Remote (.json)…
+remote-export-all-profiles = Exportar todos los perfiles…
+remote-keyboard-shortcuts = Atajos de teclado
+remote-focus-session = Activar la sesión
+remote-not-in-build = No disponible en esta compilación
+remote-edit-menu = Editar…
+remote-wake = Activar (WoL)
+remote-remove-favorite = Quitar de favoritos
+remote-add-favorite = Añadir a favoritos
+remote-duplicate = Duplicar
+remote-desktop-input = Entrada del escritorio remoto; Ctrl+Alt+Mayús+Esc libera el teclado
+remote-recent-header = Conexiones recientes
+remote-recent-blurb = Vuelve a conectarte a un host reciente o guárdalo como conexión.
+remote-save-no-session = Guardar como conexión (sin sesión)
+remote-not-saved = sin guardar
+remote-clear-recents = Borrar todo
+remote-enter-details = Introducir datos…
+remote-no-recents = No hay conexiones recientes
+remote-no-recents-body = Aquí aparecen los hosts a los que te conectas.
+remote-address = Dirección
+remote-address-placeholder = host o host:puerto
+remote-address-schemes = host, host:puerto o URI { $schemes }
+remote-connect-endpoint = Conectar a { $endpoint }
+remote-retry-endpoint = Reintentar el guardado de { $endpoint }
+remote-forget-endpoint = Olvidar { $endpoint }
+remote-address-empty = Introduce un host, host:puerto o un URI de conexión.
+remote-address-no-host = Esa dirección no tiene parte de host.
+remote-address-scheme-error = «{ $scheme }» no es un esquema de conexión.
+remote-address-port-error = «{ $port }» no es un número de puerto válido.
+remote-address-protocol-error = { $protocol }: no disponible en esta compilación.
+remote-just-now = ahora mismo
+remote-minutes-ago = { $count ->
+    [one] hace { $count } minuto
+   *[other] hace { $count } minutos
+    }
+remote-hours-ago = { $count ->
+    [one] hace { $count } hora
+   *[other] hace { $count } horas
+    }
+remote-days-ago = { $count ->
+    [one] hace { $count } día
+   *[other] hace { $count } días
+    }
+remote-rustdesk-peer-key = Clave pública del par de confianza
+remote-rustdesk-peer-key-hint = Clave Ed25519 opcional en Base64 para un punto de conexión protegido. Una clave configurada impide degradar a texto sin cifrar. El acceso estándar por IP directa no está cifrado y requiere una confirmación explícita.
+remote-rustdesk-peer-id = ID del par (opcional para acceso directo)
+remote-moonlight-pin = PIN de emparejamiento
+remote-moonlight-pair-hint = Para el primer emparejamiento, introduce el mismo PIN de cuatro dígitos aquí y en la página de emparejamiento del host Sunshine. Una identidad emparejada se reutiliza en conexiones posteriores.
+remote-moonlight-app-id = ID de app de escritorio de Sunshine (opcional)
+remote-moonlight-app-id-hint = Déjalo vacío para seleccionar la app Desktop del host. Para reanudar una app activa se necesita el consentimiento de Multimedia de abajo.
+remote-moonlight-pair-again = Volver a emparejar con este host
+remote-moonlight-pair-again-hint = Usa el PIN en la próxima conexión. La identidad existente se conserva hasta que el nuevo emparejamiento se complete.
+remote-native-copy-ready = Texto remoto copiado. Listo para pegar.
+remote-vnc-sharing-username = Usuario para compartir
+remote-vnc-fingerprint = Huella digital del certificado
+remote-vnc-fingerprint-hint = Copia la huella SHA-256 que muestra el host que comparte. Déjalo en blanco para usar las autoridades de certificación del sistema y comprobar el nombre del host.
