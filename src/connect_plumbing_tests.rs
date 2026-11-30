@@ -188,7 +188,9 @@ fn replay(
     app: &mut App,
     pid: uuid::Uuid,
     answers: &std::sync::mpsc::Receiver<Dialled>,
+    task: iced::Task<Message>,
 ) -> Option<String> {
+    drive_dial(task);
     let generation = app.dispatched_connects[&pid].generation;
     let (password, answer) = answers
         .recv_timeout(std::time::Duration::from_secs(20))
@@ -204,6 +206,12 @@ fn replay(
         Arc::new(Mutex::new(stream)),
     ));
     password
+}
+
+fn drive_dial(task: iced::Task<Message>) {
+    use iced::futures::StreamExt;
+    let stream = iced_test::runtime::task::into_stream(task).expect("a dial task");
+    iced_test::futures::futures::executor::block_on(stream.for_each(|_| async {}));
 }
 
 const BROKEN_KEYRING: &str = "secret-service error: org.freedesktop.DBus.Error.UnknownObject";
@@ -226,9 +234,9 @@ fn a_passwordless_vnc_connection_reaches_the_desktop_without_the_keyring() {
     let pid = server.profile().id;
     app.profiles.push(server.profile());
 
-    let _ = app.update(Message::SessionAction(pid));
+    let task = app.update(Message::SessionAction(pid));
     assert!(!app.pending_connects.contains_key(&pid));
-    assert_eq!(replay(&mut app, pid, &answers), None);
+    assert_eq!(replay(&mut app, pid, &answers, task), None);
     assert_eq!(app.session_status_for(pid), SessionStatus::Connected);
     let _ = app.update(Message::SessionAction(pid));
 }
@@ -251,9 +259,9 @@ fn a_host_that_asks_for_a_password_gets_a_one_time_prompt() {
     let pid = server.profile().id;
     app.profiles.push(server.profile());
 
-    let _ = app.update(Message::SessionAction(pid));
+    let task = app.update(Message::SessionAction(pid));
     let first = app.dispatched_connects[&pid].generation;
-    assert_eq!(replay(&mut app, pid, &answers), None);
+    assert_eq!(replay(&mut app, pid, &answers, task), None);
     assert_eq!(app.session_status_for(pid), SessionStatus::Error);
     assert_eq!(
         session(&app, pid).failure,
@@ -264,19 +272,25 @@ fn a_host_that_asks_for_a_password_gets_a_one_time_prompt() {
     let _ = app.update(Message::SessionPasswordSubmit(pid));
     assert_eq!(app.session_status_for(pid), SessionStatus::Error);
     let _ = app.update(Message::SessionPasswordChanged(pid, "typed".into()));
-    let _ = app.update(Message::SessionPasswordSubmit(pid));
+    let task = app.update(Message::SessionPasswordSubmit(pid));
     assert_eq!(app.session_status_for(pid), SessionStatus::Connecting);
     assert!(session(&app, pid).password_entry.is_empty());
     assert!(!app.pending_connects.contains_key(&pid));
     assert!(app.dispatched_connects[&pid].generation > first);
     assert_eq!(app.session_passwords[&pid].as_str(), "typed");
-    assert_eq!(replay(&mut app, pid, &answers).as_deref(), Some("typed"));
+    assert_eq!(
+        replay(&mut app, pid, &answers, task).as_deref(),
+        Some("typed")
+    );
     assert!(app.session_passwords.contains_key(&pid));
 
     let _ = app.update(Message::SessionPasswordChanged(pid, "typed".into()));
-    let _ = app.update(Message::SessionPasswordSubmit(pid));
+    let task = app.update(Message::SessionPasswordSubmit(pid));
     let generation = app.dispatched_connects[&pid].generation;
-    let _ = answers.recv_timeout(std::time::Duration::from_secs(20));
+    drive_dial(task);
+    let _ = answers
+        .recv_timeout(std::time::Duration::from_secs(1))
+        .expect("the retry ran");
     let _ = app.update(Message::ConnectResult(
         pid,
         generation,
