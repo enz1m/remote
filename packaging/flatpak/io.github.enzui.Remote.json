@@ -2,7 +2,7 @@
   "app-id": "io.github.enzui.Remote",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
-  "runtime-version": "26.08",
+  "runtime-version": "25.08",
   "sdk": "org.freedesktop.Sdk",
   "sdk-extensions": [
     "org.freedesktop.Sdk.Extension.rust-stable",
@@ -128,8 +128,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/remote/releases/download/v0.1.4/remote-cargo-vendor-0.1.4.tar.xz",
-          "sha256": "fa7365f9c277db680e1e0555b605dc42b0e4801f22cd804b79e7acb5e6d8d257",
+          "url": "https://github.com/enz1m/remote/releases/download/v0.1.5/remote-cargo-vendor-0.1.5.tar.xz",
+          "sha256": "b72699b28d60a1b111f9b2ab23b911a5cc35d956054c0566ada929453dfb1166",
           "strip-components": 1
         },
         {
