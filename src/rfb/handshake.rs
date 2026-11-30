@@ -112,6 +112,9 @@ impl RfbFailure {
     /// everything else is `Transport`.
     pub fn into_protocol_error(self) -> ProtocolError {
         match &self {
+            Self::SecurityUnsupported(wire::SecurityType::VncAuth) => {
+                ProtocolError::PasswordRequired(self.to_string())
+            }
             Self::Tls(_)
             | Self::SecurityUnsupported(_)
             | Self::Wire(WireError::SecurityFailed { .. })

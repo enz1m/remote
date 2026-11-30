@@ -440,6 +440,8 @@ pub enum ProtocolError {
     Transport(String),
     /// Authentication was refused.
     Auth(String),
+    /// The remote requires a password and the attempt had none.
+    PasswordRequired(String),
     /// The attempt was refused by policy, configuration or the user, so the
     /// next identical attempt has the same answer.
     ///
@@ -458,9 +460,10 @@ impl ProtocolError {
     pub fn retry_disposition(&self) -> crate::reconnect::RetryDisposition {
         match self {
             Self::Transport(_) => crate::reconnect::RetryDisposition::Transient,
-            Self::NotSupported(_) | Self::Auth(_) | Self::Refused(_) => {
-                crate::reconnect::RetryDisposition::RequiresUser
-            }
+            Self::NotSupported(_)
+            | Self::Auth(_)
+            | Self::PasswordRequired(_)
+            | Self::Refused(_) => crate::reconnect::RetryDisposition::RequiresUser,
         }
     }
 }
@@ -473,6 +476,7 @@ impl std::fmt::Display for ProtocolError {
             }
             Self::Transport(msg) => write!(f, "transport failed: {msg}"),
             Self::Auth(msg) => write!(f, "authentication failed: {msg}"),
+            Self::PasswordRequired(msg) => write!(f, "password required: {msg}"),
             Self::Refused(msg) => f.write_str(msg),
         }
     }

@@ -89,6 +89,14 @@ pub struct Session {
     /// leaves it untouched. Owned because VT ids such as `ctrl-alt-f3` are
     /// generated from a console number.
     pub last_macro_sent: Option<String>,
+
+    /// The category of the last failed attempt, shown in place of the raw
+    /// backend text; `None` for a failure no reducer classified.
+    pub failure: Option<crate::connect_failure::ConnectFailure>,
+    /// Whether the failed surface's Details disclosure is open.
+    pub failure_details: bool,
+    /// Text typed into the failed surface's one-time password field.
+    pub password_entry: crate::connect_failure::PromptPassword,
 }
 
 impl Session {
@@ -125,6 +133,9 @@ impl Session {
             },
             negotiated,
             last_macro_sent: None,
+            failure: None,
+            failure_details: false,
+            password_entry: crate::connect_failure::PromptPassword::default(),
         }
     }
 

@@ -319,11 +319,13 @@ impl App {
                     return self.surface_resized(pid, size);
                 }
             }
-            Err(error) => {
+            Err(_) => {
                 self.toasts.push(
-                    enzui_iced_widgets::toast_host::ToastSpec::new(error.to_string())
-                        .tone(enzui_iced_widgets::toast::ToastTone::Warning)
-                        .coalesce_key(format!("guest-resize-{pid}")),
+                    enzui_iced_widgets::toast_host::ToastSpec::new(crate::l10n::text(
+                        "remote-resize-failed",
+                    ))
+                    .tone(enzui_iced_widgets::toast::ToastTone::Warning)
+                    .coalesce_key(format!("guest-resize-{pid}")),
                 );
             }
         }

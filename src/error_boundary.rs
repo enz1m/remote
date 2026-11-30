@@ -270,6 +270,8 @@ impl KeyringFailure {
             || lc.contains("not provided by any .service")
             || lc.contains("connection is closed")
             || lc.contains("no session dbus")
+            || lc.contains("unknownobject")
+            || lc.contains("no such object")
         {
             return Self::Unavailable;
         }

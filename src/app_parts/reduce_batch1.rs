@@ -201,13 +201,21 @@ impl App {
         // The typed failure is read before it becomes a sentence: the
         // reconnect policy needs to know whether another attempt
         // could differ, and a rendered string cannot say that.
-        let (events, disposition) = match result {
-            Ok(evts) => (evts, None),
+        let (events, disposition, failure) = match result {
+            Ok(evts) => (evts, None, None),
             Err(e) => {
                 let disposition = e.retry_disposition();
-                (vec![SessionEvent::Fail(e.to_string())], Some(disposition))
+                let failure = ConnectFailure::from_protocol_error(&e);
+                (
+                    vec![SessionEvent::Fail(e.to_string())],
+                    Some(disposition),
+                    Some(failure),
+                )
             }
         };
+        if failure == Some(ConnectFailure::PasswordRejected) {
+            self.session_passwords.remove(&pid);
+        }
         // One wall-clock reading per settlement so the recent row and connection time
         // record the same edge.
         let ready_at = chrono::Utc::now();
@@ -222,6 +230,12 @@ impl App {
             };
             reached_ready |= matches!(event, SessionEvent::Ready);
             admitted |= self.apply_session_event_admitting(pid, event, admits);
+        }
+        if let Some(failure) = failure
+            && let Some(session) = self.sessions.iter_mut().find(|s| s.profile_id == pid)
+            && session.status == SessionStatus::Error
+        {
+            session.failure = Some(failure);
         }
         if reached_ready {
             // The session is authoritative from the Ready edge. The dial identity travels

@@ -293,8 +293,29 @@ pub fn surface_body<'a>(app: &'a App, p: &'a ConnectionProfile) -> Element<'a, M
             .into();
     }
 
-    let title = body.title(p.protocol.label());
-    let description = describe(&body, p, session);
+    let failure = match (&body, session) {
+        (SurfaceBody::Failed(_), Some(s)) => Some(
+            s.failure
+                .unwrap_or(crate::connect_failure::ConnectFailure::Other),
+        ),
+        (SurfaceBody::Failed(_), None) => Some(crate::connect_failure::ConnectFailure::Other),
+        _ => None,
+    };
+    let (title, description) = match (failure, &body) {
+        (Some(failure), SurfaceBody::Failed(detail)) => {
+            let explanation = if failure.shows_backend_sentence() {
+                detail.clone()
+            } else {
+                failure.body(&bounded_host(p))
+            };
+            let explanation = match plaintext_disclosure(p) {
+                Some(warning) => format!("{explanation} {warning}"),
+                None => explanation,
+            };
+            (failure.title(), explanation)
+        }
+        _ => (body.title(p.protocol.label()), describe(&body, p, session)),
+    };
 
     let page = enz_status_page(title)
         .description(description)
@@ -312,6 +333,9 @@ pub fn surface_body<'a>(app: &'a App, p: &'a ConnectionProfile) -> Element<'a, M
     // `render_tests::the_session_surface_reports_the_negotiated_quality`. Gated on
     // `has_negotiated()` so defaults are never shown as negotiated facts.
     let mut children: Vec<Element<'a, Message>> = vec![page];
+    if let (Some(failure), Some(s), SurfaceBody::Failed(detail)) = (failure, session, &body) {
+        children.extend(failure_controls(app, p.id, failure, s, detail));
+    }
     if let Some(s) = session
         && body.has_negotiated()
     {
@@ -500,6 +524,74 @@ fn framebuffer_surface<'a>(
         .on_show(move |size| Message::SessionSurfaceResized(pid, size))
         .on_resize(move |size| Message::SessionSurfaceResized(pid, size))
         .into()
+}
+
+/// The one-time password field and the Details disclosure under a failure.
+///
+/// The typed password is used for this process only; saving it stays a
+/// deliberate edit in the connection form.
+fn failure_controls<'a>(
+    app: &'a App,
+    pid: uuid::Uuid,
+    failure: crate::connect_failure::ConnectFailure,
+    session: &'a Session,
+    detail: &str,
+) -> Vec<Element<'a, Message>> {
+    use enzui_iced_widgets::button::enz_button;
+    use enzui_iced_widgets::text_field::enz_text_field_owned;
+
+    let mut children = Vec::new();
+    if failure.offers_password() {
+        let field = enz_text_field_owned(
+            crate::l10n::text("remote-password"),
+            "",
+            session.password_entry.as_str().to_owned(),
+            move |value| Message::SessionPasswordChanged(pid, value),
+        )
+        .secure(true)
+        .id(iced::advanced::widget::Id::from(format!(
+            "remote-app-session-password-{pid}"
+        )))
+        .on_submit(Message::SessionPasswordSubmit(pid))
+        .into_element();
+        let submit = enz_button(
+            crate::l10n::text("remote-failure-password-connect"),
+            Message::SessionPasswordSubmit(pid),
+        )
+        .enabled(!session.password_entry.is_empty())
+        .into_element();
+        children.push(
+            iced::widget::row![field, submit]
+                .spacing(app.enz_theme.spacing.sm())
+                .align_y(iced::Alignment::End)
+                .into(),
+        );
+    }
+    let detail = detail
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .take(1024)
+        .collect::<String>();
+    if !detail.trim().is_empty() && !failure.shows_backend_sentence() {
+        children.push(
+            enzui_iced_widgets::disclosure::enz_disclosure(
+                crate::l10n::text("remote-failure-details"),
+                session.failure_details,
+                move |open| Message::SessionFailureDetails(pid, open),
+            )
+            .id_prefix(format!("remote-app-session-details-{pid}"))
+            .into_element(),
+        );
+        if session.failure_details {
+            children.push(
+                enz_text(detail)
+                    .size(TextSize::Caption)
+                    .tone(TextTone::Subtle)
+                    .into_element(),
+            );
+        }
+    }
+    children
 }
 
 /// The bounded, single-line `host`/`host:port` shown in a session detail

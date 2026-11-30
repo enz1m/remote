@@ -335,6 +335,7 @@ impl App {
             credentials,
             pending_connects: std::collections::HashMap::new(),
             dispatched_connects: std::collections::HashMap::new(),
+            session_passwords: std::collections::HashMap::new(),
             connect_generation: 0,
             frame_presenters: std::collections::HashMap::new(),
             frames: std::collections::HashMap::new(),

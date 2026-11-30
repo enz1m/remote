@@ -232,6 +232,13 @@ pub struct App {
     /// generation match.
     pub dispatched_connects: std::collections::HashMap<Uuid, DispatchedConnect>,
 
+    /// Passwords typed into a failed session's prompt, used instead of the
+    /// keyring for that profile's later attempts in this process.
+    ///
+    /// Never persisted. Dropped when the remote rejects it, or when the profile
+    /// is edited or deleted.
+    pub session_passwords: std::collections::HashMap<Uuid, crate::connect_failure::PromptPassword>,
+
     /// One bounded framebuffer sink per profile with a live session.
     ///
     /// Kept off [`Session`] because sessions are cloned every frame and a

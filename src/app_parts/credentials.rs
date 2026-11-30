@@ -187,6 +187,7 @@ impl App {
         self.reconnect.cancel(id);
         self.recency_debt.retain(|debt| debt.profile_id != id);
         self.profiles.retain(|profile| profile.id != id);
+        self.session_passwords.remove(&id);
         self.sessions.retain(|session| session.profile_id != id);
         // Close the channel too, or an authenticated connection would outlive any
         // surface that could end it.

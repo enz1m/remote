@@ -159,6 +159,12 @@ pub enum Message {
     /// cancellation reverts the amber dot with no error. The connect generation stops
     /// a superseded op from driving a replacement connect.
     PasswordFetched(Uuid, u64, CredResult),
+    /// The failed surface's one-time password field changed.
+    SessionPasswordChanged(Uuid, String),
+    /// The failed surface's one-time password was submitted.
+    SessionPasswordSubmit(Uuid),
+    /// The failed surface's Details disclosure was toggled.
+    SessionFailureDetails(Uuid, bool),
     /// A credential `set`/`delete` fired by a form save resolved.
     ///
     /// The only message that moves a profile's durable secret marker: raised on a
@@ -537,6 +543,9 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::SessionPointer(..) => "SessionPointer",
             Self::CredentialStoreReady(..) => "CredentialStoreReady",
             Self::PasswordFetched(..) => "PasswordFetched",
+            Self::SessionPasswordChanged(..) => "SessionPasswordChanged",
+            Self::SessionPasswordSubmit(..) => "SessionPasswordSubmit",
+            Self::SessionFailureDetails(..) => "SessionFailureDetails",
             Self::CredentialSaveResult(..) => "CredentialSaveResult",
             Self::ProfileSecretDeleted(..) => "ProfileSecretDeleted",
             Self::ProfileTunnelSecretDeleted(..) => "ProfileTunnelSecretDeleted",

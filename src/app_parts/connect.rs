@@ -136,14 +136,20 @@ impl App {
         else {
             return Task::none();
         };
+        let saved_password = profile.has_keyring_password
+            || self.credentials.contains(&profile_password_key(pid))
+                == enzui_services::credential_store::CredentialPresence::Present;
         if let Some(session) = self
             .sessions
             .iter_mut()
             .find(|session| session.profile_id == pid)
         {
+            session.failure = None;
+            session.failure_details = false;
             if session.profile_snapshot.dial_identity() != profile.dial_identity()
                 || session.profile_snapshot.view_only != profile.view_only
             {
+                self.session_passwords.remove(&pid);
                 *session = Session::new(profile);
                 edge = &SessionEvent::Connect;
             } else {
@@ -169,6 +175,15 @@ impl App {
             return Task::none();
         };
         self.connect_generation = generation;
+        if let Some(password) = self.session_passwords.get(&pid) {
+            let password = password.as_str().to_owned();
+            return self.dispatch_dial(pid, generation, Some(password));
+        }
+        // Without a saved password the keyring is never opened, so a missing,
+        // locked or broken Secret Service cannot block a passwordless host.
+        if !saved_password {
+            return self.dispatch_dial(pid, generation, None);
+        }
         let op = self.credentials.get(profile_password_key(pid));
         self.pending_connects
             .insert(pid, (generation, op.cancel_handle()));
@@ -216,26 +231,62 @@ impl App {
                 // next attempt, so the schedule is withdrawn rather than
                 // spending attempts to be denied again.
                 self.reconnect.cancel(pid);
-                self.apply_session_event(
+                self.fail_session(
                     pid,
-                    SessionEvent::Fail(
-                        "the system keyring refused to release the password".to_string(),
-                    ),
+                    "the system keyring refused to release the password".to_string(),
+                    ConnectFailure::KeyringDenied,
                 );
                 return Task::none();
             }
             CredResult::Failed(reason) => {
                 self.reconnect.cancel(pid);
-                self.apply_session_event(
+                let failure = ConnectFailure::from_keyring(
+                    crate::error_boundary::KeyringFailure::classify(&reason),
+                );
+                self.fail_session(
                     pid,
-                    SessionEvent::Fail(format!("could not read the stored password: {reason}")),
+                    format!("could not read the stored password: {reason}"),
+                    failure,
                 );
                 return Task::none();
             }
             // A get never yields these, but be total.
             CredResult::Stored | CredResult::Deleted => None,
         };
+        self.dispatch_dial(pid, generation, password)
+    }
 
+    /// Drive `pid` to `Error` and record the category its surface explains.
+    ///
+    /// `detail` stays as the session's raw message, shown only under Details.
+    pub(crate) fn fail_session(&mut self, pid: Uuid, detail: String, failure: ConnectFailure) {
+        self.apply_session_event(pid, SessionEvent::Fail(detail));
+        if let Some(session) = self.sessions.iter_mut().find(|s| s.profile_id == pid)
+            && session.status == SessionStatus::Error
+        {
+            session.failure = Some(failure);
+        }
+    }
+
+    /// Record a password typed into the failed surface and dial again with it.
+    pub(crate) fn submit_session_password(&mut self, pid: Uuid) -> Task<Message> {
+        let Some(session) = self.sessions.iter_mut().find(|s| s.profile_id == pid) else {
+            return Task::none();
+        };
+        if session.status != SessionStatus::Error || session.password_entry.is_empty() {
+            return Task::none();
+        }
+        let password = std::mem::take(&mut session.password_entry);
+        self.session_passwords.insert(pid, password);
+        self.drive_session(pid)
+    }
+
+    fn dispatch_dial(
+        &mut self,
+        pid: Uuid,
+        generation: u64,
+        password: Option<String>,
+    ) -> Task<Message> {
         let profile = match self.profiles.iter().find(|p| p.id == pid) {
             Some(p) => p.clone(),
             None => return Task::none(),

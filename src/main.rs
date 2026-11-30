@@ -6,6 +6,7 @@
 
 #[cfg(feature = "center")]
 mod center;
+mod connect_failure;
 mod context_menu;
 mod db;
 mod desktop_input;
@@ -94,6 +95,7 @@ use uuid::Uuid;
 
 use std::sync::Arc;
 
+use crate::connect_failure::ConnectFailure;
 use crate::db::ProfileDb;
 use crate::discovery::{HostScanner, StubScanner};
 use crate::form::{ConnectionForm, PasswordOutcome};
@@ -463,6 +465,17 @@ impl App {
             }
             Message::PasswordFetched(pid, generation, result) => {
                 return self.reduce1_password_fetched_26(pid, generation, result);
+            }
+            Message::SessionPasswordChanged(pid, value) => {
+                if let Some(session) = self.sessions.iter_mut().find(|s| s.profile_id == pid) {
+                    session.password_entry = crate::connect_failure::PromptPassword::new(value);
+                }
+            }
+            Message::SessionPasswordSubmit(pid) => return self.submit_session_password(pid),
+            Message::SessionFailureDetails(pid, open) => {
+                if let Some(session) = self.sessions.iter_mut().find(|s| s.profile_id == pid) {
+                    session.failure_details = open;
+                }
             }
             Message::CredentialSaveResult(id, generation, slot, intent, result) => {
                 return self
