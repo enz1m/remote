@@ -227,8 +227,11 @@ fn a_passwordless_vnc_connection_reaches_the_desktop_without_the_keyring() {
 
     let (mut app, _) = App::boot_with_db(Some(":memory:"));
     app.credentials = Arc::new(FailingCredentialStore::new(BROKEN_KEYRING));
-    let (backend, answers) =
-        HandOffBackend::wrap(app.backends.get(Protocol::Vnc).expect("VNC backend"));
+    let (backend, answers) = HandOffBackend::wrap(
+        crate::protocol::BackendRegistry::production()
+            .get(Protocol::Vnc)
+            .expect("VNC backend"),
+    );
     app.backends.register(backend);
     let server = ScriptedServer::start(handshake_steps(64, 48));
     let pid = server.profile().id;
@@ -248,8 +251,11 @@ fn a_host_that_asks_for_a_password_gets_a_one_time_prompt() {
     use crate::rfb::wire::SecurityType;
 
     let (mut app, _) = App::boot_with_db(Some(":memory:"));
-    let (backend, answers) =
-        HandOffBackend::wrap(app.backends.get(Protocol::Vnc).expect("VNC backend"));
+    let (backend, answers) = HandOffBackend::wrap(
+        crate::protocol::BackendRegistry::production()
+            .get(Protocol::Vnc)
+            .expect("VNC backend"),
+    );
     app.backends.register(backend);
     let server = ScriptedServer::start(vec![
         Step::Version,
