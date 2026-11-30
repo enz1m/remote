@@ -2,8 +2,8 @@
 //!
 //! Backend, socket and Secret Service text varies with protocol, locale and
 //! system, and can name D-Bus interfaces or OS error codes. The session surface
-//! shows the category's localized title and next step; the raw text stays
-//! behind the surface's Details disclosure.
+//! shows the category's localized title and next step. Transport details can
+//! be shown separately, while keyring and D-Bus diagnostics stay internal.
 
 use crate::error_boundary::KeyringFailure;
 use crate::protocol::ProtocolError;
@@ -125,6 +125,26 @@ impl ConnectFailure {
         matches!(self, Self::Declined)
     }
 
+    /// Suppress credential implementation details even when the user asks to
+    /// expand the connection's diagnostics.
+    pub(crate) fn permits_detail(self, detail: &str) -> bool {
+        if matches!(
+            self,
+            Self::KeyringLocked | Self::KeyringUnavailable | Self::KeyringDenied
+        ) {
+            return false;
+        }
+        let detail = detail.to_ascii_lowercase();
+        ![
+            "org.freedesktop.",
+            "secret-service error:",
+            "zbus",
+            "d-bus error",
+        ]
+        .iter()
+        .any(|marker| detail.contains(marker))
+    }
+
     fn key(self) -> &'static str {
         match self {
             Self::PasswordNeeded => "password-needed",
@@ -189,6 +209,14 @@ fn is_secure_channel(lc: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn credential_diagnostics_stay_out_of_the_details_disclosure() {
+        let raw = "secret-service error: org.freedesktop.DBus.Error.UnknownObject";
+        assert!(!ConnectFailure::KeyringUnavailable.permits_detail(raw));
+        assert!(!ConnectFailure::Declined.permits_detail(raw));
+        assert!(ConnectFailure::TimedOut.permits_detail("TCP connection timed out"));
+    }
 
     #[test]
     fn backend_failures_map_to_categories_without_raw_text() {

@@ -303,7 +303,8 @@ pub fn surface_body<'a>(app: &'a App, p: &'a ConnectionProfile) -> Element<'a, M
     };
     let (title, description) = match (failure, &body) {
         (Some(failure), SurfaceBody::Failed(detail)) => {
-            let explanation = if failure.shows_backend_sentence() {
+            let explanation = if failure.shows_backend_sentence() && failure.permits_detail(detail)
+            {
                 detail.clone()
             } else {
                 failure.body(&bounded_host(p))
@@ -572,7 +573,10 @@ fn failure_controls<'a>(
         .map(|c| if c.is_control() { ' ' } else { c })
         .take(1024)
         .collect::<String>();
-    if !detail.trim().is_empty() && !failure.shows_backend_sentence() {
+    if !detail.trim().is_empty()
+        && !failure.shows_backend_sentence()
+        && failure.permits_detail(&detail)
+    {
         children.push(
             enzui_iced_widgets::disclosure::enz_disclosure(
                 crate::l10n::text("remote-failure-details"),
