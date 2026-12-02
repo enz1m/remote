@@ -141,7 +141,7 @@ impl StubScanner {
     ///
     /// The only constructor that yields an arbitrary host list, so it is not
     /// `#[cfg(test)]`d: it is the injection seam for real scanner results.
-    #[allow(dead_code)] // The injection seam for a real scanner's results.
+    #[allow(dead_code)]
     pub fn with_hosts(hosts: Vec<DiscoveredHost>) -> Self {
         Self { hosts }
     }

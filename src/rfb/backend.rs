@@ -718,7 +718,6 @@ impl Retiring {
                 let session = slot.lock().unwrap_or_else(PoisonError::into_inner).take();
                 match session {
                     Some(session) => session.close(),
-                    // Nothing to close: an earlier attempt already took it.
                     None => JoinOutcome::Joined,
                 }
             });

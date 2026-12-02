@@ -208,7 +208,6 @@ impl App {
 
         let reset_connection = self.form_disconnects_session(form);
 
-        // Which profile is being written: the edited one, or a fresh one.
         let mut profile = match form.editing {
             Some(id) => match self.profiles.iter().find(|p| p.id == id) {
                 Some(p) => p.clone(),

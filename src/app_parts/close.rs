@@ -22,12 +22,8 @@ impl App {
         // acquiring transports after the surfaces that could end them are gone.
         self.backends.stop_vnc_admission();
         self.backends.stop_desktop_admission();
-        // Timers go with admission so no deadline spawns a child during the drain. The
-        // recency publication is synchronous, so the close waits only on each severed
-        // session's child.
+        // Retire the timers at admission close so no deadline can spawn work during the drain.
         self.reconnect.cancel_all();
-        // The same transition a user's Disconnect makes, so the surfaces a
-        // session owns are retired by one route rather than two.
         let severed: Vec<Uuid> = self
             .sessions
             .iter()
@@ -37,9 +33,7 @@ impl App {
         for pid in severed {
             self.apply_session_event(pid, SessionEvent::Disconnect);
         }
-        // A transport whose session was not `Connected` above — a dial that
-        // registered while the close was being applied — is reached here
-        // rather than left holding a socket.
+        // Retire transports that registered during close before they can retain a socket.
         for pid in self.backends.retire_all_vnc_sessions() {
             self.retire_session_surface(pid);
         }
@@ -56,8 +50,6 @@ impl App {
                 self.close_budget = CLOSE_WAKE_BUDGET;
                 Task::none()
             }
-            // The guard only asks for a save when it was given one to run, and
-            // nothing here is saveable.
             CloseGuardAction::Save { .. } => Task::none(),
         }
     }
@@ -68,9 +60,7 @@ impl App {
     /// ended, or a worker still holding a channel, each keep the window alive.
     fn close_items(&self) -> Vec<UnsavedItem<Uuid>> {
         let mut items = Vec::new();
-        // Severed VNC transports owe their join (reader, writer, socket). Read from the
-        // cached report so this list and the close banner agree; a profile whose
-        // protocol changed can owe one close of each kind.
+        // The cached join report can retain two protocol debts for a profile whose protocol changed.
         items.extend(self.vnc_close_notices.iter().copied().map(|debt| {
             let name = self
                 .profiles
@@ -82,8 +72,7 @@ impl App {
                 );
             let label = match debt.progress {
                 crate::rfb::backend::VncCloseProgress::Closing => name,
-                // This one will not clear on its own, and listing it beside
-                // the ones that will would promise it away.
+                // A permanent shutdown failure needs a separate notice from pending drains.
                 crate::rfb::backend::VncCloseProgress::Unknown => {
                     format!("{name} (not confirmed closed)")
                 }
@@ -120,8 +109,7 @@ impl App {
             let Some(window) = self.close_guard.pending_window() else {
                 return Task::none();
             };
-            // The captured id, never "the current window": the one the
-            // compositor asked about is the one that may be destroyed.
+            // A compositor close request can destroy only its captured window ID.
             return match self.close_guard.force_close(window) {
                 CloseGuardAction::Close(window) => {
                     #[cfg(feature = "center")]
@@ -231,9 +219,7 @@ impl App {
         }
     }
 
-    // Routed accessibility work accepted since the last drain, taken once per
-    // turn: the dismissal decision and the applier must see the same batch, and
-    // a second drain would hand the applier an empty one.
+    // Dismissal and application must inspect the same accessibility batch.
     #[cfg(not(test))]
     pub(crate) fn drain_routed_accessibility_actions()
     -> Vec<enzui_iced_core::app_runtime::RoutedAccessibilityAction> {

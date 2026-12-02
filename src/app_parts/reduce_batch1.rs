@@ -146,9 +146,6 @@ impl App {
     }
 
     pub(crate) fn reduce1_toggle_favorites_13(&mut self) -> Task<Message> {
-        // A plain boolean flip. No empty-set seeding like `ToggleGroup`,
-        // because Favorites has its own collapsed-by-default flag rather than
-        // sharing the folder convention.
         self.favorites_expanded = !self.favorites_expanded;
 
         Task::none()

@@ -197,8 +197,6 @@ impl App {
     ) -> TransferResult {
         use crate::import_source::ImportOutcome;
         match outcome {
-            // Already authored, bounded copy from a fieldless refusal; the
-            // store and the model were never touched.
             ImportOutcome::Refused(message) => TransferResult::Failed { message },
             ImportOutcome::Single(profile) => {
                 let name = crate::display::bound_display_name(&profile.name);

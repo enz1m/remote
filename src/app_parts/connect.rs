@@ -59,10 +59,7 @@ impl App {
             return Task::none();
         }
 
-        // Refuse a connect edge for a protocol with no backend before anything
-        // observable moves. No control offers it, so an arrival here is a stale
-        // accessibility action, capture argument or late context-menu activation.
-        // Both `Connect` and `Reconnect` are guarded; teardowns never are.
+        // Refuse stale connect commands for unavailable protocols while still allowing teardown.
         if matches!(status, SessionStatus::Disconnected | SessionStatus::Error)
             && let Some(prof) = self.profiles.iter().find(|p| p.id == pid)
             && !self.backends.available(prof.protocol)
@@ -70,16 +67,13 @@ impl App {
             return Task::none();
         }
 
-        // Also refuse while a severed VNC transport's join is uncollected: a second dial
-        // would add a second owner of the reader, writer and socket. SSH is not gated
-        // here because its backend returns a typed refusal; RDP does the same.
+        // Wait for VNC join before dialing so one transport owns the socket.
         if matches!(status, SessionStatus::Disconnected | SessionStatus::Error)
             && self.backends.vnc_closing(pid)
         {
             return Task::none();
         }
 
-        // Ensure a session exists for the profile being driven.
         if !self.sessions.iter().any(|s| s.profile_id == pid)
             && let Some(prof) = self.profiles.iter().find(|p| p.id == pid)
         {
@@ -89,17 +83,14 @@ impl App {
         match status {
             SessionStatus::Disconnected => self.begin_connect(pid, &SessionEvent::Connect),
             SessionStatus::Error => {
-                // The user asked for this attempt, so it supersedes whatever
-                // the policy had scheduled: the armed deadline is cancelled
-                // and the policy's spent attempts go back to zero.
+                // Manual connection supersedes the reconnect deadline and resets its budget.
                 self.abandon_connect(pid);
                 self.reconnect.cancel(pid);
                 self.begin_connect(pid, &SessionEvent::Reconnect)
             }
             SessionStatus::Connecting | SessionStatus::Connected => {
                 self.abandon_connect(pid);
-                // A user Disconnect withdraws the policy: nothing this app
-                // reconnects was reconnected because the user asked for it.
+                // Manual disconnection withdraws automatic reconnect.
                 self.reconnect.cancel(pid);
                 self.apply_session_event(pid, SessionEvent::Disconnect);
                 Task::none()
@@ -215,9 +206,7 @@ impl App {
 
         let password = match result {
             CredResult::Retrieved(pw) => Some(pw),
-            // No stored password; there is no plaintext fallback.
             CredResult::NotFound | CredResult::Unavailable => None,
-            // The user said no. Revert to disconnected, quietly.
             CredResult::UnlockCancelled | CredResult::Cancelled => {
                 // A dismissed unlock prompt is the user declining this
                 // connection, so nothing may dial it again unasked.
@@ -225,7 +214,6 @@ impl App {
                 self.apply_session_event(pid, SessionEvent::Disconnect);
                 return Task::none();
             }
-            // A real failure. Drive to Error with a truthful message.
             CredResult::Denied => {
                 // A credential the store will not release is identical on the
                 // next attempt, so the schedule is withdrawn rather than
@@ -250,7 +238,6 @@ impl App {
                 );
                 return Task::none();
             }
-            // A get never yields these, but be total.
             CredResult::Stored | CredResult::Deleted => None,
         };
         self.dispatch_dial(pid, generation, password)
@@ -360,8 +347,6 @@ impl App {
         if !self.records_history {
             return;
         }
-        // Rebuilt from the dial identity and the single settlement reading, so the
-        // stored entry matches what the admitting edge displayed.
         let entry = match (dialled, admitted) {
             (Some(identity), true) => Some(identity.recent_at(ready_at)),
             _ => None,
@@ -374,8 +359,6 @@ impl App {
             self.settle_recent_only(entry.as_ref());
             return;
         }
-        // Read out as owned values, so the gates below can write the history
-        // row on their own without holding a borrow of the library.
         let Some((_protocol, present, adopted)) =
             self.profiles.iter().find(|p| p.id == pid).map(|profile| {
                 (
@@ -388,23 +371,18 @@ impl App {
             self.settle_recent_only(entry.as_ref());
             return;
         };
-        // The profile must still dial what reached Ready, compared via
-        // `ConnectionProfile::dial_identity`: renames, notes or colour depth still adopt;
-        // changes to destination or authentication do not.
+        // Adopt Ready only while the profile still names the destination and authentication it dialed.
         if &present != dialled {
             self.settle_recent_only(entry.as_ref());
             return;
         }
-        // Strictly-newer rule on the settlement's own reading, so a backwards clock
-        // cannot reorder two connections.
+        // Monotonic history ordering prevents a backward clock adjustment from reordering connections.
         let Some(stamp) = crate::reconnect::bounded_stamp(ready_at, adopted) else {
             self.settle_recent_only(entry.as_ref());
             return;
         };
         let Some(reservation) = self.reconnect.reserve_recency(pid) else {
-            // No publication order, so no write: the structural bound on
-            // tracked profiles and the token counter are both refusals to
-            // publish, not permission to publish unordered.
+            // Refuse the history write if no publication order can be assigned.
             self.owe_recency(pid, dialled.clone(), stamp, entry.as_ref());
             return;
         };

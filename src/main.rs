@@ -51,8 +51,6 @@ mod theme;
 mod tunnel;
 mod view;
 
-// Message model, credential plumbing, app state and post-`impl App`
-// free helpers relocated into dedicated modules.
 mod app_state;
 mod credential_plumbing;
 mod main_helpers;
@@ -116,8 +114,6 @@ use enzui_services::credential_store::{CredentialStore, Secret};
 
 // Named only by this file's inline `#[cfg(test)]` modules.
 
-// Keep every `crate::…` path and the test modules' `use super::*`
-// resolving unchanged after the relocation above.
 pub(crate) use crate::app_state::{App, ProfileOp, TransferResult, WolStatus, theme_boot};
 pub(crate) use crate::credential_plumbing::{
     ConnectedCredentialStore, CredResult, CredentialNotice,
@@ -429,14 +425,12 @@ impl App {
             Message::ConnectResult(pid, generation, result, stream_slot) => {
                 return self.reduce1_connect_result_19(pid, generation, result, stream_slot);
             }
-            // An event from a live session stream.
             Message::FrameUploaded(pid, instance, frame) => {
                 return self.frame_uploaded(pid, instance, frame);
             }
             Message::SessionStreamEvent(pid, generation, event) => {
                 return self.reduce1_session_stream_event_20(pid, generation, event);
             }
-            // A scheduled reconnect deadline elapsed.
             Message::ReconnectTick(pid, generation, now) => {
                 return self.reduce1_reconnect_tick_21(pid, generation, now);
             }

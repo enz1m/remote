@@ -76,14 +76,13 @@ impl App {
 
         use crate::error_boundary::DbWriteOperation;
         match (intent, &result) {
-            // Only a confirmed store may raise the marker.
             (SaveIntent::Store, outcome) if outcome.stored_ok() => {
                 if let Err(cause) = self.publish_secret_marker(id, slot, true) {
                     self.disclose_marker_refusal(id, cause, DbWriteOperation::PublishSecretStored);
                 }
                 return;
             }
-            // Confirmed gone; `NotFound` is the same durable end state.
+            // NotFound also confirms the secret is absent.
             (SaveIntent::Clear, CredResult::Deleted | CredResult::NotFound) => {
                 if let Err(cause) = self.publish_secret_marker(id, slot, false) {
                     self.disclose_marker_refusal(id, cause, DbWriteOperation::PublishSecretRemoved);

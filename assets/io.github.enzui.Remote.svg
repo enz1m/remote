@@ -14,9 +14,6 @@
     </filter>
   </defs>
 
-  <!-- landscape keyline; far screen 72 x 54 (14..86 x 24..78), near screen 74 x 58 (40..114 x 46..104), radius 9,
-       6 px frames like the rest of the set; overlap 46 x 32; far screen shows a window, the near one the same window
-       with one text line and a pointer (tip 86 70, 0.72 scale) -->
   <g filter="url(#enz-remote-drop)">
     <rect x="14" y="24" width="72" height="54" rx="9" fill="#0C8585"/>
   </g>

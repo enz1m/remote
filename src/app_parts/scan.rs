@@ -106,7 +106,6 @@ impl App {
         // the user is told about and cannot act on.
         self.recency_debt
             .retain(|debt| debt.recent_identity.as_deref() != Some(identity));
-        // The banner's missing row was just deleted on purpose.
         self.clear_recent_write_notice();
     }
 

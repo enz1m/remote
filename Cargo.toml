@@ -55,7 +55,6 @@ enzui-services = { features = ["secret-service"], git = "https://github.com/enz1
 enzui-iced-theme = { package = "enzui-theme", git = "https://github.com/enz1m/enzui.git", rev = "1adde90b952e1a3d3afbbd52728f0faf1007382e" }
 enzui-iced-widgets = { package = "enzui-widgets", features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "1adde90b952e1a3d3afbbd52728f0faf1007382e" }
 
-# Domain dependencies
 spice-client-glib = "=0.8.0"
 sdl2 = "0.38"
 flate2 = "1"

@@ -198,8 +198,6 @@ fn address_group(app: &App) -> Element<'_, Message> {
     .on_submit(Message::QuickConnectAddressSubmit)
     .id_prefix("remote-app-quick-address");
     if let Some(msg) = inline_error {
-        // Owned `String` → `Cow::Owned`, so the widget outlives this frame's
-        // locals without borrowing them.
         field = field.error(msg);
     }
 
@@ -347,8 +345,6 @@ fn recent_row<'a>(
             .into_element()
     };
 
-    // Only while there is something to retry. A permanent Retry beside every
-    // row would read as "this might not be saved" for rows that are.
     let mut controls: Vec<Element<'_, Message>> = vec![
         text_col,
         iced::widget::Space::new().width(Length::Fill).into(),
@@ -412,9 +408,6 @@ fn recent_row<'a>(
 fn action_row(app: &App) -> Element<'_, Message> {
     let enz = &app.enz_theme;
 
-    // `Clear all` only while there is history to clear: over an empty list it
-    // is a control that cannot do anything, and the empty state already says
-    // there is nothing here.
     let mut start: Vec<Element<'_, Message>> = vec![
         enz_button(
             crate::l10n::text("remote-enter-details"),

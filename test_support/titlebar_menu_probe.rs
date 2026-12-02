@@ -157,9 +157,7 @@ pub struct TitleBarScope {
 /// publishes a `SemanticsNode::group` **before** descending, so its children
 /// are the contiguous run of deeper nodes that follows it.
 pub fn title_bar_scopes(nodes: &[CollectedNode]) -> Vec<TitleBarScope> {
-    // The collector's exact extents when this probe collected `nodes`: a
-    // sibling whose own container publishes nothing looks nested by `depth`
-    // alone (mail's 160 px list header followed its title bar that way).
+    // Empty containers can make sibling extents appear nested by depth alone.
     let ends = subtree_ends_of(nodes);
     let mut scopes = Vec::new();
     for (i, node) in nodes.iter().enumerate() {
@@ -494,17 +492,7 @@ pub fn menu_rows(frame: &Frame, nodes: &[CollectedNode]) -> Vec<MenuRow> {
                 ROW_PADDING_X + ROW_ICON_SIZE + 2.0,
                 (bounds.width - 1.0).max(ROW_PADDING_X + ROW_ICON_SIZE + 3.0),
             );
-            // The `row_gap` strip: the ~6 px vertical slice that must
-            // paint the row's background only when the icon gutter is
-            // reserved. If `reserve_leading` collapsed and the label slid
-            // flush against `padding_x`, this strip carries the second and
-            // third glyphs of the label instead — which is exactly the
-            // shape that made the `icon_ink` lane a false positive for
-            // mail's one-command sabotage.
-            // It starts where the icon's 16 px box ends: a glyph whose
-            // stroke runs down the box's right edge (`book-open`) paints
-            // that last column, and counting it read a full-height icon
-            // edge as label bleed.
+            // Start after the icon box so its rightmost stroke cannot count as label bleed.
             let gutter_gap = lane(
                 bounds,
                 ROW_PADDING_X + ROW_ICON_SIZE,
@@ -560,14 +548,7 @@ pub fn assert_rows_paint_icons(rows: &[MenuRow], ctx: &str) {
              fail",
             row.label, row.blank_ink
         );
-        // Reserve-rhythm control: the framework's `row_gap` between icon
-        // and label MUST paint background only. On the mail sabotage this
-        // strip captures the label's second/third glyphs (label starts at
-        // `padding_x = 12`, hits `x >= 28` by the second character), so a
-        // non-empty strip proves the label slid flush left and the
-        // `icon_ink` below cannot be trusted. `MAX_GUTTER_GAP_INK` allows
-        // sub-pixel bleed from the icon's rightmost stroke without
-        // accepting a full letter's worth of ink.
+        // A reserved gutter contains background before the label, allowing for subpixel icon bleed.
         assert!(
             row.gutter_gap_ink <= MAX_GUTTER_GAP_INK,
             "{ctx}: folded command {:?} left {} px of ink in the \

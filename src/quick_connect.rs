@@ -323,7 +323,6 @@ pub fn parse_address(input: &str) -> Result<ParsedAddress, AddressParseError> {
         let Some(protocol) = protocol else {
             return Err(AddressParseError::UnsupportedScheme(scheme_lc));
         };
-        // Strip a trailing `/...` path if present.
         let authority = match rest.split_once('/') {
             Some((auth, _)) => auth,
             None => rest,
@@ -345,7 +344,7 @@ pub fn parse_address(input: &str) -> Result<ParsedAddress, AddressParseError> {
     }
 
     // ---- Bare host / host:port -------------------------------------------
-    let protocol = Protocol::Vnc; // default fallback
+    let protocol = Protocol::Vnc;
     let (host, port) = split_host_port(raw, protocol)?;
     if host.is_empty() {
         return Err(AddressParseError::EmptyHost);
@@ -368,8 +367,6 @@ pub fn parse_address(input: &str) -> Result<ParsedAddress, AddressParseError> {
 /// [`AddressParseError::BadPort`].
 fn split_host_port(input: &str, protocol: Protocol) -> Result<(String, u16), AddressParseError> {
     let s = input.trim();
-    // `[::1]:5900` — bracketed IPv6 literal. Rare in this app's audience but
-    // free to support once and unambiguous.
     if let Some(rest) = s.strip_prefix('[') {
         if let Some((host, tail)) = rest.split_once(']') {
             let host = host.to_owned();

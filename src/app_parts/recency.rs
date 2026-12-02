@@ -238,9 +238,7 @@ impl App {
             }
             return;
         }
-        // Rebuilt from the debt rather than taken from the list: the
-        // endpoint and the reading then come from one value, so the pair
-        // cannot be retried with two different times.
+        // Retry the endpoint and timestamp from the same debt record.
         let paired = debt.identity.recent_at(debt.stamp);
         self.settle_ready_pair(debt.profile_id, debt.identity, debt.stamp, Some(paired));
     }

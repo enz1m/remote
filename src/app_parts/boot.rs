@@ -33,8 +33,6 @@ impl App {
                 None => crate::db::open_default().map_err(DbBootFailure::from),
             },
         };
-        // Launches resolve the library fixture from the environment; tests take the
-        // demo library, and `cfg(test)` code is absent from a shipped binary.
         #[cfg(not(test))]
         let library = LibraryFixture::from_env();
         #[cfg(test)]
@@ -62,14 +60,9 @@ impl App {
         library: LibraryFixture,
     ) -> (Self, Task<Message>) {
         let (themes, theme_boot) = theme_boot();
-        // The first frame paints against this; the deferred load resyncs it
-        // through `Message::Theme`.
         let enz_theme = themes.theme().clone();
 
-        // Refusals land typed on `db_boot_error` and the app boots in-memory, so the
-        // banner can distinguish them from an empty DB. Never fall back to the legacy
-        // pathname: reopening the source after a migration refusal defeats the
-        // crash-safe protocol.
+        // Reopening the legacy path after a migration refusal would break crash-safe recovery.
         let crate::db::BootedStore {
             db,
             profiles: mut persisted,
@@ -82,9 +75,7 @@ impl App {
             None => (None, None),
         };
 
-        // Only a shipping launch reads history, so demo and capture runs show none.
-        // A read refusal is surfaced because an empty list and an unreadable table
-        // look identical on screen.
+        // Report read refusals separately from an empty history.
         let records_history = library.records_history();
         let mut recents = Vec::new();
         let mut recents_failure: Option<crate::db::DbBootFailure> = None;
@@ -102,34 +93,25 @@ impl App {
             }
         }
         let (db_boot_error, db_boot_error_kind) = match (db_boot_error, recents_failure) {
-            // A profile-read refusal outranks a history one: the library is
-            // what the window is for, and two banners cannot both be the
-            // first thing read.
+            // Show a profile read failure before a history read failure.
             (Some(message), _) => (Some(message), db_boot_error_kind),
             (None, Some(f)) => (Some(f.message), Some(f.kind)),
             (None, None) => (None, None),
         };
 
-        // The capture policy supplies this only inside the visual harness; normal
-        // launches always connect Secret Service. Env is read once into a value so
-        // the mapping is testable without `std::env` (`keyring::CaptureCredentialFixture`).
+        // Resolve the capture credential backend once without modifying the environment.
         let credential_fixture = crate::keyring::CaptureCredentialFixture::from_start_view(
             std::env::var("REMOTE_APP_CREDENTIAL_SETTLED").as_deref() == Ok("1"),
             start_view().as_deref(),
         );
 
-        // The demo library is opt-in: a fabricated profile is indistinguishable from
-        // a saved one and survives restarts. An unreadable store is skipped too.
-        // Both paths list what `db.load_all()` returns, so order follows its
-        // `ORDER BY group_path, name` and first boot and reload select the same row.
+        // Load visible demo rows back from the store so rejected seeds never look saved.
         let mut profiles = persisted;
         if library.seeds_an_empty_library() && db_boot_error.is_none() && profiles.is_empty() {
             let seeded = crate::model::seed_profiles();
             for p in &seeded {
                 let _ = db.upsert(p);
             }
-            // Re-reading shows what the store accepted when a seed write refused;
-            // falling back to `seeded` would list rows no restart could find.
             profiles = db.load_all().unwrap_or_default();
         }
 
@@ -143,43 +125,30 @@ impl App {
         let credentials: Arc<dyn CredentialStore> =
             Arc::new(enzui_services::credential_store::MemoryCredentialStore::new());
 
-        // Reconcile only exact `contains` answers. The real transport returns
-        // Unknown without prompting, so persisted hints survive while row
-        // badges truthfully show the unknown state. No `get` runs in this loop.
+        // Unknown credential presence must preserve hints without prompting for a password.
         crate::keyring::reconcile_badge_on_boot(&mut profiles, credentials.as_ref());
         // `keyring-saved` without REMOTE_APP_CREDENTIAL_SETTLED classifies as `None`
         // and leaves production profile hints untouched.
         credential_fixture.seed_saved_profile_hints(&mut profiles);
 
-        // Pre-select the head of the `db.load_all()` sort so first boot and reload
-        // agree. `REMOTE_APP_START_VIEW=sidebar` (capture harness only) selects
-        // nothing so the narrow rung shows the connection list.
+        // Use the store's sort order so boot and reload agree on the initial selection.
         let initial_selection = match start_view().as_deref() {
             Some("sidebar") | Some("empty") => None,
-            // Select the VNC profile when showing a connected session.
             Some("session-nosignal") | Some("session-live") => profiles
                 .iter()
                 .find(|p| p.protocol == Protocol::Vnc)
                 .map(|p| p.id),
             _ => profiles.first().map(|p| p.id),
         };
-        // `sidebar` and the keyring fixtures open the overlay drawer, since the
-        // password badge and credential banner they photograph live in the sidebar.
-        // `NavSplitState::effective_overlay_open` makes this inert when docked.
+        // Credential fixtures need the drawer open in overlay layout.
         let initial_overlay = start_view().as_deref() == Some("sidebar")
             || credential_fixture.needs_sidebar_visible();
 
-        // Capture-only `form` (blank add) and `form-edit` (pre-filled, two rules)
-        // open the connection form at boot through the same constructors the
-        // reducer uses. The argv form exists because `_shared/capture.sh` forwards
-        // arguments but not arbitrary environment variables.
+        // The capture launcher can forward arguments to select the initial connection form.
         let initial_form = match start_view().as_deref() {
             Some("form") => Some(ConnectionForm::for_add()),
             Some("form-edit") => profiles.first().map(|p| {
                 let mut f = ConnectionForm::for_profile(p);
-                // One local rule and one dynamic one, so the capture shows both
-                // the four-row destination-carrying group and the two-row
-                // destination-free one.
                 let mut local = crate::form::RuleDraft::new_local();
                 local.bind_address = "127.0.0.1".into();
                 local.bind_port = "15432".into();
@@ -191,21 +160,15 @@ impl App {
                 f.rules = vec![local, socks];
                 f
             }),
-            // Capture-only: a configured jump host makes the conditional tunnel-password
-            // row photographable, filling the fields `FormTunnelHostChanged` writes.
             Some("form-tunnel") => profiles.first().map(|p| {
                 let mut f = ConnectionForm::for_profile(p);
                 f.tunnel_host = "bastion.example.com".into();
                 f.tunnel_port = "2222".into();
                 f.tunnel_username = "jumper".into();
-                // Only pixels can show the secret is masked; the semantics tree only says
-                // `Role::PasswordInput`.
                 f.tunnel_password = "jump-secret".into();
                 f.tunnel_password_dirty = true;
                 f
             }),
-            // Capture-only rejected input: out-of-range port, unparseable MAC, and a
-            // rule with an empty destination host.
             Some("form-invalid") => profiles.first().map(|p| {
                 let mut f = ConnectionForm::for_profile(p);
                 f.port = "65536".into();
@@ -220,10 +183,7 @@ impl App {
             _ => None,
         };
 
-        // Capture-only `discovered-demo` injects a fixed scan with a long host name
-        // and address to show single-line elision. Boot never browses: one decision
-        // yields both scanner and rows so the real scanner cannot open the system
-        // bus and stall the first frame.
+        // Inject scan results without starting system-bus discovery on the first frame.
         let (scanner, initial_discovered): (
             std::sync::Arc<dyn HostScanner>,
             Vec<crate::discovery::DiscoveredHost>,
@@ -247,9 +207,6 @@ impl App {
             Some("quick") | Some("quick-invalid") | Some("quick-valid")
         );
 
-        // Capture-only setup for the two Quick Connect entry states.
-        // The reducer path is unchanged: the field's value and its pinned
-        // error are the SAME state a user typing would produce.
         let (initial_qc_address, initial_qc_error) = match start_view().as_deref() {
             Some("quick-invalid") => (
                 "http://box.example.com".to_string(),
@@ -257,7 +214,6 @@ impl App {
                     "http".to_string(),
                 )),
             ),
-            // A scheme this build can connect, so "valid" matches the reducer.
             Some("quick-valid") => ("vnc://alice@build-box.internal:5901".to_string(), None),
             _ => (String::new(), None),
         };
@@ -308,9 +264,7 @@ impl App {
             backends: library.backends(),
             search_query: String::new(),
             group_expansion: crate::organise::GroupExpansion::default(),
-            // Favorites is collapsed by default so starred profiles
-            // are not duplicated on the first paint; the folder copy is the
-            // canonical one and Favorites is an opt-in shortcut shelf.
+            // Collapse Favorites initially to avoid duplicating rows in their original folders.
             favorites_expanded: false,
             nav: NavSplitState {
                 preference: enzui_iced_widgets::nav_split::SidebarPreference::Automatic,
@@ -329,9 +283,6 @@ impl App {
             window_height: 0.0,
             form: initial_form,
             form_focus: None,
-            // Only the trait object is retained. Production begins with
-            // `Unavailable` while the async boot task connects Secret Service;
-            // tests begin with a deterministic injected-compatible store.
             credentials,
             pending_connects: std::collections::HashMap::new(),
             dispatched_connects: std::collections::HashMap::new(),
@@ -350,9 +301,7 @@ impl App {
             profile_op_generation: 0,
             pending_save_connects: Default::default(),
             profile_ops: std::collections::HashMap::new(),
-            // The capture-only unavailable frame shows the SAME notice
-            // the reducer raises from a real `Unavailable` save, so the
-            // screenshot depicts a state the app can actually reach.
+            // Reuse the production credential-storage refusal for its capture fixture.
             credential_notice: credential_fixture
                 .raises_unavailable_notice()
                 .then(|| CredentialNotice::save_unavailable("the selected connection")),
@@ -374,9 +323,7 @@ impl App {
             quick_connect_focus: None,
             quick_connect_address: initial_qc_address,
             quick_connect_address_error: initial_qc_error,
-            // A "Recent connections" heading is a claim about the user's
-            // past, so the only thing that may fill it is a connection this
-            // app saw complete.
+            // Recency includes only connections observed completing.
             recents,
             unsaved_recents: Vec::new(),
             records_history,
@@ -389,8 +336,6 @@ impl App {
             scan_generation: 0,
             discovery_refusal: None,
             transfer_picker: crate::picker::Picker::new(),
-            // Env is read here, once, at cold start. Never again from
-            // any test in this crate — tests write directly to the field.
             transfer_overrides: crate::picker::TransferOverrides::from_env(),
             context_menu: Default::default(),
             pending_delete_profile: None,
@@ -414,9 +359,7 @@ impl App {
             ));
         }
 
-        // Capture-only `session` and `fullscreen` open a session on the first
-        // profile through the toolbar's messages, so only reducer-reachable states
-        // are photographed.
+        // Drive session fixtures through the reducer to preserve admission checks.
         if matches!(start_view().as_deref(), Some("session" | "fullscreen"))
             && let Some(pid) = app.profiles.first().map(|p| p.id)
         {
@@ -436,8 +379,6 @@ impl App {
             Task::none()
         };
 
-        // zbus stays out of the reducer; tests inject protocol fakes and never touch
-        // the real session bus. A capture fixture's store needs no connection.
         #[cfg(not(test))]
         let credential_boot = if !credential_fixture.connects_real_transport() {
             Task::none()
@@ -449,8 +390,6 @@ impl App {
         #[cfg(test)]
         let credential_boot = Task::none();
 
-        // Both deferred boots must reach the runtime, or the app ships a compiled
-        // default theme or an amnesiac credential store.
         let modal_focus_boot = app.sync_standard_modal_focus();
         let boot_tasks = Task::batch([
             theme_boot.map(|event| Message::Theme(Box::new(event))),

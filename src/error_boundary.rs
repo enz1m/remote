@@ -526,8 +526,6 @@ impl DbWriteOperation {
             Self::Delete => "Connection not deleted".to_string(),
             Self::PublishSecretStored => "Password stored, connection not updated".to_string(),
             Self::PublishSecretRemoved => "Password removed, connection not updated".to_string(),
-            // Names the durable consequence, not the statement: the user is
-            // connected, and what did not happen is the remembering.
             Self::RecordRecent => "Recent connection not saved".to_string(),
             Self::ForgetRecent => "Recent connections not forgotten".to_string(),
         }
@@ -633,8 +631,6 @@ impl DbWriteFailure {
             DbWriteOperation::Save | DbWriteOperation::Delete => {
                 format!("{cause}, so {subject} was not {verb}. {advice}")
             }
-            // The connection succeeded, so the body separates what is true now from what
-            // survives a restart.
             DbWriteOperation::RecordRecent => {
                 let mid = self.cause_mid_sentence();
                 format!(

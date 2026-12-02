@@ -296,8 +296,6 @@ impl App {
     }
 
     pub(crate) fn reduce3_quick_connect_save_recent_108(&mut self, key: String) -> Task<Message> {
-        // Persist without connecting or presenting a form;
-        // `quick_connect_save_survives_a_restart` covers this path.
         let Some(recent) = crate::quick_connect::find(&self.recents, &key) else {
             return Task::none();
         };
@@ -309,7 +307,6 @@ impl App {
             return Task::none();
         }
         self.profiles.push(profile);
-        // Select it so the result is visible, without starting a session.
         self.selected_profile = Some(id);
         self.quick_connect_open = false;
 
@@ -368,7 +365,6 @@ impl App {
         });
         match parsed {
             Ok(parsed) => {
-                // Seed an add form for review, as with `QuickConnectRecent`.
                 let mut form = ConnectionForm::for_add();
                 form.connect_on_save = true;
                 form.protocol = parsed.protocol;
@@ -376,8 +372,6 @@ impl App {
                 form.port = parsed.port.to_string();
                 form.port_touched = true;
                 form.username = parsed.username.clone();
-                // Default the profile name to the endpoint, matching
-                // the `Recent → add form` seeding.
                 form.name = if parsed.port == parsed.protocol.default_port() {
                     parsed.host
                 } else {
@@ -389,9 +383,6 @@ impl App {
                 self.quick_connect_address_error = None;
             }
             Err(e) => {
-                // Leave the dialog open with the inline error visible.
-                // No dismissal, no connect — the exact behaviour the
-                // parser sabotage test would notice was gone.
                 self.quick_connect_address_error = Some(e);
             }
         }
@@ -483,8 +474,6 @@ impl App {
         if let Some(p) = self.profiles.iter_mut().find(|p| p.id == id) {
             p.favorite = !p.favorite;
         }
-        // Persist after the mutable borrow ends. Without this the
-        // star would be a session-lifetime decoration.
         let Some(written) = self.profiles.iter().find(|p| p.id == id).cloned() else {
             return Task::none();
         };
@@ -519,8 +508,6 @@ impl App {
         }
         let new_id = copy.id;
         self.profiles.push(copy);
-        // Select the copy: the user just made it and it is what they
-        // will edit next.
         self.selected_profile = Some(new_id);
 
         Task::none()

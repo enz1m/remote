@@ -208,7 +208,6 @@ impl App {
                     mac.label(),
                     events.len()
                 );
-                // Records which chord the user asked for, which the pane reads back.
                 session.last_macro_sent = Some(mac.id());
             }
             MacroOutcome::Refused { sent, reason } => {
@@ -217,9 +216,7 @@ impl App {
                     mac.label(),
                     events.len()
                 );
-                // A chord the remote refused part-way through was not sent.
-                // Leaving the field untouched is what keeps "sent" meaning
-                // sent, the same rule the view-only gate above relies on.
+                // Record success only if the remote accepted the entire chord.
             }
         }
     }

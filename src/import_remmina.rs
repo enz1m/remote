@@ -192,9 +192,7 @@ pub fn parse_remmina(text: &str) -> Result<ImportedRemmina, RemminaParseError> {
                     "(present, not imported)",
                 );
             }
-            "password" => {
-                // Empty `password=` line; nothing to report, nothing to do.
-            }
+            "password" => {}
             other => {
                 report_bounded(&mut unsupported, &mut omitted_warnings, other, value_trim);
             }
@@ -433,8 +431,7 @@ glyph-cache=1
              got {:?}",
                 out.unsupported,
             );
-            // `glyph-cache` is the file-order LAST non-translated key and must
-            // fall into the omitted count rather than displace an earlier line.
+            // Omission preserves file order, so the final untranslated key falls outside the cap.
             assert!(
                 !out.unsupported.iter().any(|e| e.contains("glyph-cache")),
                 "file-order tail: the last field must fall into the omitted \

@@ -92,9 +92,6 @@ fn discovered_row<'a>(app: &'a App, host: &'a DiscoveredHost) -> Element<'a, Mes
     let text_col = enz_vstack(vec![
         enz_text(&host.name)
             .size(TextSize::Caption)
-            // App-supplied names are bounded to one audited elided line
-            // (`.single_line_elided()` publishes a `TextElision` finding on clamp)
-            // instead of wrapping into the row below.
             .single_line_elided()
             .full_width()
             .into_element(),
@@ -123,9 +120,7 @@ fn discovered_row<'a>(app: &'a App, host: &'a DiscoveredHost) -> Element<'a, Mes
         .id(discovered_save_id(&key))
         .into_element();
 
-    // The Fill-width `text_col` above already claims the leading extent, so the
-    // Save chip pins to the trailing edge without a separate `Space::Fill`
-    // spacer (a second Fill would split the row 50/50 and squeeze both).
+    // The Fill-width text column already pins Save to the trailing edge.
     let inner = enz_hstack(vec![text_col, save])
         .gap(SpaceToken::Xs)
         .cross(CrossAlign::Center)

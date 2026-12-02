@@ -187,17 +187,13 @@ pub(crate) fn browse_on(
         }
 
         let Some(signal) = pending.pop_front() else {
-            // Nothing queued and nothing outstanding. The wait is on this
-            // thread, which the worker owns; no executor worker and no timer
-            // thread is involved.
+            // Waiting here occupies the browse worker only.
             std::thread::sleep(POLL_INTERVAL);
             continue;
         };
         let event = match signal {
             Signal::Announced(key) => match resolve(&session.server, key) {
                 Some(service) => BrowseEvent::Resolved(service),
-                // A record the daemon would not resolve is not a machine, and
-                // it ends nothing.
                 None => continue,
             },
             Signal::Withdrawn(key) => BrowseEvent::Withdrawn(key),
@@ -386,8 +382,6 @@ impl Signals {
             match stream.next().now_or_never() {
                 None => return Drained::Ready,
                 Some(None) => return Drained::Closed,
-                // A message this build could not parse. It is off the queue,
-                // which is what the queue needed, and it named nothing.
                 Some(Some(Err(_))) => continue,
                 Some(Some(Ok(message))) => {
                     if let Some(signal) = classify(session, &message) {

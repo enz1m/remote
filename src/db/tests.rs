@@ -46,7 +46,7 @@ fn create_and_read_round_trips_all_fields_and_related_cases() {
         assert_eq!(db.count().unwrap(), 1);
         p.name = "Prod VNC (renamed)".into();
         db.upsert(&p).unwrap();
-        assert_eq!(db.count().unwrap(), 1); // still one row
+        assert_eq!(db.count().unwrap(), 1);
         assert_eq!(db.get(p.id).unwrap().unwrap().name, "Prod VNC (renamed)");
     }
 

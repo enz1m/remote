@@ -277,8 +277,4 @@ pub(crate) fn hold_pending_secret_markers(
 }
 
 #[cfg(test)]
-mod tests {
-
-    // The committed capture policy must request the demo library under the
-    // name the code reads, or every recapture photographs an empty sidebar.
-}
+mod tests {}

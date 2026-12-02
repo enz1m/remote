@@ -15,10 +15,6 @@ use crate::protocol::ProtocolError;
 use crate::state_machine::SessionEvent;
 use crate::{SaveIntent, SecretSlot};
 
-// ---------------------------------------------------------------------------
-// Message
-// ---------------------------------------------------------------------------
-
 #[derive(Debug, Clone)]
 pub enum Message {
     AppCommand(crate::shortcuts::Command),

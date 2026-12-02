@@ -400,7 +400,6 @@ fn connection_group<'a>(
         .into_element();
     let mut rows = vec![name, host, port, protocol, support];
     if !available {
-        // Wraps directly beneath the group it qualifies so it reads with the selection.
         rows.push(
             enz_text(format!(
                 "{}: {}",
@@ -464,11 +463,7 @@ fn credentials_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a
     )
     .into_element();
 
-    // Opening the form does not read the keyring, so the field is empty even when a
-    // password is saved; the subtitle says so. `ConnectionForm::password_hint` owns
-    // the wording, and
-    // `form_tests::a_typed_password_reaches_the_keyring_and_never_the_database`
-    // keeps it true.
+    // Opening the form leaves saved credentials in the keyring.
     let password = compact_row(crate::l10n::text(if form.protocol == Protocol::Moonlight {
         "remote-moonlight-pin"
     } else {
@@ -1027,9 +1022,6 @@ fn port_forward_section<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Vec<Ele
                 .into_element(),
         )
         .title("Port forwarding")
-        // The flags match `PortForwardRule::summary`;
-        // `form::tests::the_rule_summary_specimen_is_what_the_formatter_produces` pins
-        // the two together.
         .description("SSH tunnel rules (-L, -R, -D)")
         .spacing_scale(enz.spacing)
         .into_element(),

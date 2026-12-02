@@ -329,10 +329,7 @@ pub fn surface_body<'a>(app: &'a App, p: &'a ConnectionProfile) -> Element<'a, M
         .id_prefix("remote-app-session")
         .into_element();
 
-    // The negotiated picture parameters under the hero: the Quality picker's
-    // render-side consumer, pinned by
-    // `render_tests::the_session_surface_reports_the_negotiated_quality`. Gated on
-    // `has_negotiated()` so defaults are never shown as negotiated facts.
+    // Show negotiated parameters only after the backend supplies them.
     let mut children: Vec<Element<'a, Message>> = vec![page];
     if let (Some(failure), Some(s), SurfaceBody::Failed(detail)) = (failure, session, &body) {
         children.extend(failure_controls(app, p.id, failure, s, detail));
@@ -404,10 +401,7 @@ pub fn surface_body<'a>(app: &'a App, p: &'a ConnectionProfile) -> Element<'a, M
         );
     }
 
-    // `.hug_content(false)` + `CrossAlign::Stretch` are required: a hugging
-    // `enz_vstack` reports `Length::Shrink`, and the inline `enz_status_page`'s
-    // `Length::Fill` width then resolves to zero, painting an empty card while
-    // semantics assertions still pass.
+    // Give the status page a nonzero width by stretching its container.
     let stack = enz_vstack(children)
         .gap(SpaceToken::Sm)
         .cross(CrossAlign::Stretch)
@@ -452,12 +446,8 @@ fn framebuffer_surface<'a>(
     let picture = enz_image_handle(handle)
         .fit(fit)
         .placeholder_background(app.enz_theme.palette.background)
-        // The accessible name of a remote desktop is what it is a picture of.
-        // Without it the surface is a nameless `Role::Image` and a screen
-        // reader announces "image" over the largest thing on screen.
+        // Name the image for screen readers using its negotiated parameters and protection state.
         .alt_text({
-            // Screen-reader users get this name instead of the picture, so it states what is
-            // shown, the negotiated parameters, and whether the connection is unprotected.
             let mut name = format!(
                 "{} desktop, {}\u{00d7}{}, {}",
                 p.protocol.label(),

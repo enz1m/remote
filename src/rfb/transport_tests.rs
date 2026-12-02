@@ -297,7 +297,6 @@ fn a_cancelled_handshake_reports_cancellation_rather_than_a_transport_error() {
     let socket = std::net::TcpStream::connect_timeout(&destination.address, Duration::from_secs(5))
         .expect("the fixture is listening");
 
-    // Checked before every read, so a pre-cancelled handshake stops at its first.
     let cancelled = AtomicBool::new(true);
     let outcome = handshake::handshake(&socket, destination, &cancelled);
     assert!(

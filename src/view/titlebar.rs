@@ -114,7 +114,6 @@ pub(crate) fn sidebar_titlebar(app: &App) -> Element<'_, Message> {
                 .id(add_button_id())
                 .into_element(),
         )
-        // The titlebar icon gap, as between every other titlebar's icons.
         .spacing(enzui_iced_widgets::title_bar::PANE_HEADER_ICON_GAP)
         .align_y(iced::Alignment::Center);
     // The framework's pane header: the title on the sidebar's content edge,

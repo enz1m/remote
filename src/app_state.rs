@@ -763,9 +763,7 @@ pub(crate) fn theme_boot() -> (ThemeIntegration, Task<ThemeEvent>) {
     ThemeIntegration::boot()
 }
 
-// Unit tests must not open OS subscriptions or watch the developer's XDG
-// directories. The fleet source gate excludes this function via its
-// `#[cfg(test)]` region parser, so `unmanaged_compiled_theme` stays test-only.
+// Use a compiled theme in tests to avoid watching user configuration.
 #[cfg(test)]
 pub(crate) fn theme_boot() -> (ThemeIntegration, Task<ThemeEvent>) {
     (

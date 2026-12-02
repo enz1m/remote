@@ -238,7 +238,6 @@ impl BackendRegistry {
     }
 
     pub fn register(&mut self, backend: Arc<dyn RemoteProtocol>) {
-        // If there's already a backend for this protocol, replace it.
         let existing = self
             .slots
             .iter()

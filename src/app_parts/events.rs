@@ -53,9 +53,7 @@ impl App {
             );
         }
 
-        // Quick Connect history is admitted on the `Connecting -> Connected` edge,
-        // produced only from `Ready`, which excludes an idempotent reconnect; the
-        // capture fixture sets `Connected` directly and bypasses this.
+        // Admit history on the Ready transition so idempotent reconnects cannot record it again.
         let mut admitted = false;
         if previous == Some(SessionStatus::Connecting)
             && next_status == Some(SessionStatus::Connected)
@@ -107,8 +105,6 @@ impl App {
         // severed on this single route. Nothing here waits on a worker thread.
         self.backends.retire_vnc_session(pid);
         self.backends.retire_desktop_session(pid);
-        // The debt this just created is visible in the same frame, and the
-        // retry wake is armed by it.
         self.refresh_close_notices();
         self.frames.remove(&pid);
         if let Some(presentation) = self.frame_presenters.get_mut(&pid) {

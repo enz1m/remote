@@ -265,7 +265,7 @@ fn read_exact(socket: &mut TcpStream, buf: &mut [u8]) -> bool {
     socket.read_exact(buf).is_ok()
 }
 
-#[allow(clippy::too_many_lines)] // One arm per Step; splitting it hides the table.
+#[allow(clippy::too_many_lines)]
 fn perform(
     socket: &mut TcpStream,
     step: Step,

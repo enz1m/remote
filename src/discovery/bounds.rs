@@ -462,7 +462,6 @@ pub fn normalize_address(raw: &str) -> Option<String> {
     match address {
         std::net::IpAddr::V4(v4) if v4.is_unspecified() || v4.is_loopback() => None,
         std::net::IpAddr::V6(v6) if v6.is_unspecified() || v6.is_loopback() => None,
-        // `segments()[0] & 0xffc0 == 0xfe80` is the link-local prefix.
         std::net::IpAddr::V6(v6) if v6.segments()[0] & 0xffc0 == 0xfe80 => None,
         // Re-rendered from the parsed value, so two spellings of one address
         // deduplicate against each other rather than becoming two rows.
