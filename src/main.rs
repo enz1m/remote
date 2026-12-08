@@ -352,6 +352,9 @@ impl App {
                 return self.update_inner(match command {
                     crate::shortcuts::Command::NewConnection => Message::FormOpenAdd,
                     crate::shortcuts::Command::QuickConnect => Message::QuickConnectOpen,
+                    crate::shortcuts::Command::FocusSearch => {
+                        return crate::view::focus_connection_search(self);
+                    }
                     crate::shortcuts::Command::Help => {
                         return self.dialogs.open(
                             crate::shortcuts::Dialog::Help,

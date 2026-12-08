@@ -8,6 +8,7 @@ use enzui_iced_core::{ShortcutBinding, dispatch_shortcut_command};
 pub(crate) enum Command {
     NewConnection,
     QuickConnect,
+    FocusSearch,
     Help,
 }
 
@@ -24,6 +25,12 @@ pub(crate) fn bindings() -> Vec<ShortcutBinding<Command>> {
             Command::QuickConnect,
             'k',
             "remote-quick-connect",
+        ),
+        (
+            "remote.search",
+            Command::FocusSearch,
+            'f',
+            "remote-search-connections",
         ),
         (
             "remote.help",

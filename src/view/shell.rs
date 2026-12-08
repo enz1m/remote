@@ -41,6 +41,38 @@ pub fn shell(app: &App) -> Element<'_, Message> {
     overlays(app, shell)
 }
 
+pub(crate) fn focus_connection_search(app: &mut App) -> iced::Task<Message> {
+    use enzui_iced_widgets::app_shell::resolve_shell_geometry;
+    use enzui_iced_widgets::nav_split::{SidebarPreference, SidebarPresentation};
+
+    if fullscreen_profile(app).is_some() {
+        return iced::Task::none();
+    }
+    let previous_nav = app.nav;
+    if app.nav.preference == SidebarPreference::Hidden {
+        app.nav.toggle_for_presentation(SidebarPresentation::Hidden);
+    }
+    let layout = ShellLayout::TitlebarSidebarContent;
+    let geometry = resolve_shell_geometry(
+        layout,
+        app.nav,
+        shell_tokens(&app.enz_theme).with_flush_defaults(layout),
+        app.enz_theme.breakpoints,
+        app.window_width,
+    );
+    if geometry.sidebar == SidebarPresentation::Overlay {
+        app.nav.overlay_open = true;
+    }
+    if app.nav != previous_nav {
+        // The text input takes focus on its first update after the sidebar mounts.
+        app.focus_search_on_mount = true;
+        return iced::Task::none();
+    }
+    iced::widget::operation::focus(iced::advanced::widget::Id::new(
+        super::titlebar::CONNECTION_SEARCH_ID,
+    ))
+}
+
 /// The profile whose session is showing fullscreen, if any.
 ///
 /// Scoped to the selected profile so a background session left fullscreen does

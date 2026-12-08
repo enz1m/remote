@@ -23,6 +23,7 @@ impl App {
     }
 
     pub(crate) fn reduce1_window_resized_1(&mut self, size: Size) -> Task<Message> {
+        self.focus_search_on_mount = false;
         self.window_width = size.width;
         self.window_height = size.height;
 
@@ -34,6 +35,7 @@ impl App {
         // durable preference is untouched, so dismissing a drawer
         // never destroys the user's expanded-mode choice.
         self.nav.dismiss_overlay();
+        self.focus_search_on_mount = false;
 
         Task::none()
     }
@@ -43,6 +45,7 @@ impl App {
         // presentation it rendered, and repeating it here would add a second collapse
         // authority.
         self.nav = next;
+        self.focus_search_on_mount = false;
 
         Task::none()
     }

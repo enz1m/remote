@@ -3,6 +3,7 @@
 use super::*;
 
 pub const TITLEBAR_EMPTY_TITLE: &str = "Remote";
+pub(crate) const CONNECTION_SEARCH_ID: &str = "remote-app-connection-search";
 
 pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
     let selected = app
@@ -131,7 +132,8 @@ pub(crate) fn sidebar(app: &App) -> Element<'_, Message> {
 
     let search: Element<'_, Message> = enz_search_field(&app.search_query, Message::SearchChanged)
         .placeholder(crate::l10n::text("remote-search-connections"))
-        .id("remote-app-connection-search")
+        .id(CONNECTION_SEARCH_ID)
+        .focus_on_mount(app.focus_search_on_mount)
         .size(TextFieldSize::Sm)
         .chrome(enzui_iced_widgets::search_field::SearchFieldChrome::Ghost)
         .on_clear(Message::SearchChanged(String::new()))

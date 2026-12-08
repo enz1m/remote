@@ -169,6 +169,7 @@ pub struct App {
     /// recomputed every pass by `view::sidebar_presentation`, which is the
     /// single width authority.
     pub nav: NavSplitState,
+    pub focus_search_on_mount: bool,
 
     /// Caller-owned open state for the titlebar's measured action overflow.
     /// Geometry remains view-derived; this flag only controls presentation of
