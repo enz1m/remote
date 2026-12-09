@@ -49,7 +49,8 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
                     .width(Length::Fill),
             )
         }
-        None => bar.title(TITLEBAR_EMPTY_TITLE),
+        // no connection open: the app's main screen, its large title on a phone
+        None => bar.title(TITLEBAR_EMPTY_TITLE).phone_large_title(true),
     }
     .fluid_content(0.0);
 
