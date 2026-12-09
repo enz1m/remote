@@ -21,6 +21,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.9" date="2026-12-09">
+      <description><p>Press Ctrl+F to search your connections.</p></description>
+    </release>
     <release version="0.1.8" date="2026-12-02">
       <description><p>Remote follows your system theme.</p></description>
     </release>
