@@ -45,15 +45,15 @@ incremental = false
 libc = "0.2"
 tempfile = "3"
 # Portal D-Bus dependencies use Tokio, so the GUI executor must supply its reactor.
-iced = { git = "https://github.com/enz1m/enzim-iced.git", rev = "350b97c1c5a89ffc6b3d28a6ea8f10cc89f1d2fd", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "wayland-dlopen", "wayland-decorations", "canvas", "svg", "a11y", "tokio"] }
-iced_renderer = { git = "https://github.com/enz1m/enzim-iced.git", rev = "350b97c1c5a89ffc6b3d28a6ea8f10cc89f1d2fd", default-features = false }
-enzui-iced-core = { package = "enzui-core", features = ["accesskit"], git = "https://github.com/enz1m/enzui.git", rev = "3f1e9d9905181112f5dd45deb9fa1313b49643c9" }
+iced = { git = "https://github.com/enz1m/enzim-iced.git", rev = "0832a95be1c9686a7af490ab1091804b44368777", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "wayland-dlopen", "wayland-decorations", "canvas", "svg", "a11y", "tokio"] }
+iced_renderer = { git = "https://github.com/enz1m/enzim-iced.git", rev = "0832a95be1c9686a7af490ab1091804b44368777", default-features = false }
+enzui-iced-core = { package = "enzui-core", features = ["accesskit"], git = "https://github.com/enz1m/enzui.git", rev = "96e30313ef8370ad0ec90c380e5e27b8be4e6bca" }
 # Credentials connect asynchronously after boot through the services crate.
-enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "3f1e9d9905181112f5dd45deb9fa1313b49643c9" }
-enzui-parent-lease = { git = "https://github.com/enz1m/enzui.git", rev = "3f1e9d9905181112f5dd45deb9fa1313b49643c9" }
-enzui-services = { features = ["secret-service"], git = "https://github.com/enz1m/enzui.git", rev = "3f1e9d9905181112f5dd45deb9fa1313b49643c9" }
-enzui-iced-theme = { package = "enzui-theme", git = "https://github.com/enz1m/enzui.git", rev = "3f1e9d9905181112f5dd45deb9fa1313b49643c9" }
-enzui-iced-widgets = { package = "enzui-widgets", features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "3f1e9d9905181112f5dd45deb9fa1313b49643c9" }
+enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "96e30313ef8370ad0ec90c380e5e27b8be4e6bca" }
+enzui-parent-lease = { git = "https://github.com/enz1m/enzui.git", rev = "96e30313ef8370ad0ec90c380e5e27b8be4e6bca" }
+enzui-services = { features = ["secret-service"], git = "https://github.com/enz1m/enzui.git", rev = "96e30313ef8370ad0ec90c380e5e27b8be4e6bca" }
+enzui-iced-theme = { package = "enzui-theme", git = "https://github.com/enz1m/enzui.git", rev = "96e30313ef8370ad0ec90c380e5e27b8be4e6bca" }
+enzui-iced-widgets = { package = "enzui-widgets", features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "96e30313ef8370ad0ec90c380e5e27b8be4e6bca" }
 
 spice-client-glib = "=0.8.0"
 sdl2 = "0.38"
@@ -90,7 +90,7 @@ des = { version = "0.8", features = ["zeroize"] }
 zeroize = "1"
 xkeysym = "0.2"
 rusqlite = { version = "0.31", features = ["bundled"] }
-enzui-iced-agent = { package = "enzui-agent", features = ["iced-consumer"], optional = true, git = "https://github.com/enz1m/enzui.git", rev = "3f1e9d9905181112f5dd45deb9fa1313b49643c9" }
+enzui-iced-agent = { package = "enzui-agent", features = ["iced-consumer"], optional = true, git = "https://github.com/enz1m/enzui.git", rev = "96e30313ef8370ad0ec90c380e5e27b8be4e6bca" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4", "serde"] }
@@ -102,10 +102,10 @@ zbus = { version = "5", default-features = false, features = ["tokio", "blocking
 
 [dev-dependencies]
 # Fake helper scripts a parallel suite can run (no "Text file busy").
-enzui-iced-test-support = { package = "enzui-test-support", git = "https://github.com/enz1m/enzui.git", rev = "3f1e9d9905181112f5dd45deb9fa1313b49643c9" }
-enzui-iced-core = { package = "enzui-core", features = ["test-frame"], git = "https://github.com/enz1m/enzui.git", rev = "3f1e9d9905181112f5dd45deb9fa1313b49643c9" }
+enzui-iced-test-support = { package = "enzui-test-support", git = "https://github.com/enz1m/enzui.git", rev = "96e30313ef8370ad0ec90c380e5e27b8be4e6bca" }
+enzui-iced-core = { package = "enzui-core", features = ["test-frame"], git = "https://github.com/enz1m/enzui.git", rev = "96e30313ef8370ad0ec90c380e5e27b8be4e6bca" }
 # Render tests use the application's pinned iced graph.
-iced_test = { git = "https://github.com/enz1m/enzim-iced.git", rev = "350b97c1c5a89ffc6b3d28a6ea8f10cc89f1d2fd" }
+iced_test = { git = "https://github.com/enz1m/enzim-iced.git", rev = "0832a95be1c9686a7af490ab1091804b44368777" }
 
 [patch.crates-io]
 zbus_macros = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
