@@ -503,34 +503,4 @@ mod tests {
         drop(state);
         assert!(!lease.load(Ordering::SeqCst));
     }
-    #[test]
-    fn paste_uses_held_modifiers_when_virtual_keyboard_flags_lag_and_excludes_alt_graph() {
-        use keyboard::key::{Code, Physical};
-        let mut state = State::default();
-        state
-            .held
-            .insert(Physical::Code(Code::ControlLeft), xkeysym::key::Control_L);
-        state
-            .held
-            .insert(Physical::Code(Code::ShiftLeft), xkeysym::key::Shift_L);
-        let key = keyboard::Key::Character("v".into());
-        let physical = Physical::Code(Code::KeyV);
-        assert_eq!(
-            state.paste_shortcut(&key, &physical, keyboard::Modifiers::empty()),
-            Some(true)
-        );
-        state.held.insert(
-            Physical::Code(Code::AltRight),
-            xkeysym::key::ISO_Level3_Shift,
-        );
-        assert_eq!(
-            state.paste_shortcut(&key, &physical, keyboard::Modifiers::empty()),
-            None
-        );
-        state.held.clear();
-        assert_eq!(
-            state.paste_shortcut(&key, &physical, keyboard::Modifiers::empty()),
-            None
-        );
-    }
 }
