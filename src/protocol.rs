@@ -248,11 +248,6 @@ impl SessionStream {
         let queue = Arc::clone(&self.queue);
         std::future::poll_fn(move |cx| queue.poll_next(cx)).await
     }
-
-    #[cfg(test)]
-    pub fn queued(&self) -> (usize, usize) {
-        self.queue.queued()
-    }
 }
 
 impl std::fmt::Debug for SessionStream {
