@@ -309,5 +309,4 @@ mod tests {
         );
         assert!(!ConnectFailure::ConnectionRefused.offers_password());
     }
-
 }

@@ -674,5 +674,4 @@ mod tests {
             assert!(validate_geometry(size.0, size.1).is_err());
         }
     }
-
 }

@@ -193,7 +193,10 @@ fn address_group(app: &App) -> Element<'_, Message> {
         Message::QuickConnectAddressChanged,
     )
     .size(TextFieldSize::Md)
-    .submit_action(crate::l10n::text("remote-connect"), Message::QuickConnectAddressSubmit)
+    .submit_action(
+        crate::l10n::text("remote-connect"),
+        Message::QuickConnectAddressSubmit,
+    )
     .submit_action_id(address_submit_id())
     .id_prefix("remote-app-quick-address");
     if let Some(msg) = inline_error {
