@@ -47,13 +47,13 @@ tempfile = "3"
 # Portal D-Bus dependencies use Tokio, so the GUI executor must supply its reactor.
 iced = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "wayland-dlopen", "wayland-decorations", "canvas", "svg", "a11y", "tokio"] }
 iced_renderer = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a", default-features = false }
-enzui-iced-core = { package = "enzui-core", features = ["accesskit"], git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
+enzui-iced-core = { package = "enzui-core", features = ["accesskit"], git = "https://github.com/enz1m/enzui.git", rev = "191d2eaf19c33317d20122a03505fe98e12a3307" }
 # Credentials connect asynchronously after boot through the services crate.
-enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
-enzui-parent-lease = { git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
-enzui-services = { features = ["secret-service"], git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
-enzui-iced-theme = { package = "enzui-theme", git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
-enzui-iced-widgets = { package = "enzui-widgets", features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
+enzui-wayland = { git = "https://github.com/enz1m/enzui.git", rev = "191d2eaf19c33317d20122a03505fe98e12a3307" }
+enzui-parent-lease = { git = "https://github.com/enz1m/enzui.git", rev = "191d2eaf19c33317d20122a03505fe98e12a3307" }
+enzui-services = { features = ["secret-service"], git = "https://github.com/enz1m/enzui.git", rev = "191d2eaf19c33317d20122a03505fe98e12a3307" }
+enzui-iced-theme = { package = "enzui-theme", git = "https://github.com/enz1m/enzui.git", rev = "191d2eaf19c33317d20122a03505fe98e12a3307" }
+enzui-iced-widgets = { package = "enzui-widgets", features = ["portal-dbus", "application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "191d2eaf19c33317d20122a03505fe98e12a3307" }
 
 spice-client-glib = "=0.8.0"
 sdl2 = "0.38"
@@ -90,7 +90,7 @@ des = { version = "0.8", features = ["zeroize"] }
 zeroize = "1"
 xkeysym = "0.2"
 rusqlite = { version = "0.31", features = ["bundled"] }
-enzui-iced-agent = { package = "enzui-agent", features = ["iced-consumer"], optional = true, git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
+enzui-iced-agent = { package = "enzui-agent", features = ["iced-consumer"], optional = true, git = "https://github.com/enz1m/enzui.git", rev = "191d2eaf19c33317d20122a03505fe98e12a3307" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4", "serde"] }
@@ -102,8 +102,8 @@ zbus = { version = "5", default-features = false, features = ["tokio", "blocking
 
 [dev-dependencies]
 # Fake helper scripts a parallel suite can run (no "Text file busy").
-enzui-iced-test-support = { package = "enzui-test-support", git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
-enzui-iced-core = { package = "enzui-core", features = ["test-frame"], git = "https://github.com/enz1m/enzui.git", rev = "a64fc2b4b7b5b5e8b199406fadae2bfa12fbcf11" }
+enzui-iced-test-support = { package = "enzui-test-support", git = "https://github.com/enz1m/enzui.git", rev = "191d2eaf19c33317d20122a03505fe98e12a3307" }
+enzui-iced-core = { package = "enzui-core", features = ["test-frame"], git = "https://github.com/enz1m/enzui.git", rev = "191d2eaf19c33317d20122a03505fe98e12a3307" }
 # Render tests use the application's pinned iced graph.
 iced_test = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a" }
 
