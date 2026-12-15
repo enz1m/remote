@@ -5,7 +5,7 @@
   <summary>Connect to remote desktops</summary>
   <metadata_license>MIT</metadata_license>
   <project_license>AGPL-3.0-or-later</project_license>
-  <developer id="io.github.enz1m">
+  <developer id="dev.enzim">
     <name>enzUI contributors</name>
   </developer>
   <launchable type="desktop-id">dev.enzim.Remote.desktop</launchable>
