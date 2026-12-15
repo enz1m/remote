@@ -1003,10 +1003,10 @@ mod connect_plumbing_tests;
 //
 
 /// The Wayland/desktop application identity, the basename of the
-/// shipped `io.github.enzui.Remote.desktop`, carried onto the main window through the
+/// shipped `dev.enzim.Remote.desktop`, carried onto the main window through the
 /// framework's validated descriptor so the compositor and the desktop entry
 /// agree (window grouping, icon, `StartupWMClass`).
-const DESKTOP_APP_ID: &str = "io.github.enzui.Remote";
+const DESKTOP_APP_ID: &str = "dev.enzim.Remote";
 
 fn with_desktop_identity(settings: iced::window::Settings) -> iced::window::Settings {
     enzui_iced_widgets::app_shell::DesktopApplicationIdentity::new(DESKTOP_APP_ID)

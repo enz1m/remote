@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.14
+
+- The app ID is now dev.enzim.Remote.
+
 ## 0.1.13
 
 - Quick Connect now puts Connect inside the address field and ignores empty submissions.

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <component type="desktop-application">
-  <id>io.github.enzui.Remote</id>
+  <id>dev.enzim.Remote</id>
   <name>Remote</name>
   <summary>Connect to remote desktops</summary>
   <metadata_license>MIT</metadata_license>
@@ -8,7 +8,7 @@
   <developer id="io.github.enz1m">
     <name>enzUI contributors</name>
   </developer>
-  <launchable type="desktop-id">io.github.enzui.Remote.desktop</launchable>
+  <launchable type="desktop-id">dev.enzim.Remote.desktop</launchable>
   <content_rating type="oars-1.1" />
   <description>
     <p>Connect using VNC, RDP, SPICE, RustDesk, or Moonlight. Organize saved connections in folders, import profiles, and use SSH tunnels for compatible protocols.</p>
@@ -21,6 +21,7 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.14" date="2026-12-15"><description><p>The app ID is now dev.enzim.Remote.</p></description></release>
     <release version="0.1.13" date="2026-12-13">
       <description><p>Quick Connect now puts Connect inside the address field and ignores empty submissions.</p></description>
     </release>

@@ -1,5 +1,5 @@
 {
-  "app-id": "io.github.enzui.Remote",
+  "app-id": "dev.enzim.Remote",
   "branch": "stable",
   "runtime": "org.freedesktop.Platform",
   "runtime-version": "25.08",
@@ -111,13 +111,13 @@
       "build-commands": [
         "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin remote-app",
         "install -Dm755 target/release/remote-app /app/bin/remote-app",
-        "install -Dm644 assets/io.github.enzui.Remote.desktop /app/share/applications/io.github.enzui.Remote.desktop",
-        "install -Dm644 packaging/flatpak/io.github.enzui.Remote.metainfo.xml /app/share/metainfo/io.github.enzui.Remote.metainfo.xml",
-        "install -Dm644 assets/io.github.enzui.Remote.svg /app/share/icons/hicolor/scalable/apps/io.github.enzui.Remote.svg",
-        "install -Dm644 LICENSE /app/share/licenses/io.github.enzui.Remote/LICENSE",
-        "install -Dm644 assets/io.github.enzui.Remote.xml /app/share/mime/packages/io.github.enzui.Remote.xml",
-        "install -Dm644 LICENSES/Remote-original-MIT.txt /app/share/licenses/io.github.enzui.Remote/Remote-original-MIT.txt",
-        "install -Dm644 LICENSES/enzUI-icons-MIT.txt /app/share/licenses/io.github.enzui.Remote/enzUI-icons-MIT.txt"
+        "install -Dm644 assets/dev.enzim.Remote.desktop /app/share/applications/dev.enzim.Remote.desktop",
+        "install -Dm644 packaging/flatpak/dev.enzim.Remote.metainfo.xml /app/share/metainfo/dev.enzim.Remote.metainfo.xml",
+        "install -Dm644 assets/dev.enzim.Remote.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Remote.svg",
+        "install -Dm644 LICENSE /app/share/licenses/dev.enzim.Remote/LICENSE",
+        "install -Dm644 assets/dev.enzim.Remote.xml /app/share/mime/packages/dev.enzim.Remote.xml",
+        "install -Dm644 LICENSES/Remote-original-MIT.txt /app/share/licenses/dev.enzim.Remote/Remote-original-MIT.txt",
+        "install -Dm644 LICENSES/enzUI-icons-MIT.txt /app/share/licenses/dev.enzim.Remote/enzUI-icons-MIT.txt"
       ],
       "sources": [
         {
@@ -128,7 +128,7 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/remote/releases/download/v0.1.13/remote-cargo-vendor-0.1.13.tar.xz",
+          "url": "https://github.com/enz1m/remote/releases/download/v0.1.14/remote-cargo-vendor-0.1.14.tar.xz",
           "sha256": "31eb2ab3a4c0737cf4b88650a33f61500e807a39b57038173b30915a734641e9",
           "strip-components": 1
         },

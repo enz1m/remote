@@ -53,7 +53,7 @@ Run these commands on an x86-64 Linux desktop with Flatpak.
 
 ```sh
 flatpak remote-add --user --if-not-exists enzimos https://flatpak.enzim.dev/enzimos.flatpakrepo
-flatpak install --user enzimos io.github.enzui.Remote
+flatpak install --user enzimos dev.enzim.Remote
 ```
 
 If the launcher opens an older build, see [Flatpak troubleshooting](https://enzim.dev/docs/apps#install-with-flatpak).
@@ -105,8 +105,8 @@ cargo run --locked -- /path/to/connection.rdp
 File and file-URI launches import into the existing window; multiple files are
 processed in order. They never start a connection automatically. Imports are
 bounded, run off the UI thread, exclude passwords and report unsupported fields.
-The [desktop entry](assets/io.github.enzui.Remote.desktop) and
-[MIME definitions](assets/io.github.enzui.Remote.xml) register RDP, Remmina and
+The [desktop entry](assets/dev.enzim.Remote.desktop) and
+[MIME definitions](assets/dev.enzim.Remote.xml) register RDP, Remmina and
 Remote JSON exports (`remote-app-profiles.json` or `*.remote.json`). Other JSON
 filenames can still be imported or passed directly. Registration does not change
 default associations.
@@ -130,7 +130,7 @@ SPICE requires TLS outside loopback. TLS never accepts an untrusted certificate
 or silently downgrades. SSH uses OpenSSH host-key verification.
 
 File transfer belongs in Files; desktop-viewer file drops are unavailable.
-The shared enzUI theme and `io.github.enzui.Remote` override
+The shared enzUI theme and `dev.enzim.Remote` override
 apply live. Default shortcuts include Ctrl+N for a saved profile, Ctrl+K for Quick
 Connect and Ctrl+/ for keyboard help, while the desktop does not own input.
 
