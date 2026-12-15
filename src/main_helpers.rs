@@ -93,7 +93,7 @@ pub(crate) fn start_view() -> Option<String> {
 }
 
 /// Environment variable that requests the demo connection library. The
-/// capture harness sets it in `remote-app/capture.env`; a normal launch
+/// capture harness sets it in `enzim-remote/capture.env`; a normal launch
 /// leaves it unset.
 #[cfg(not(test))]
 pub(crate) const DEMO_LIBRARY_ENV: &str = "REMOTE_APP_SEED";

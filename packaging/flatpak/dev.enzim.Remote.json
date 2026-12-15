@@ -8,7 +8,7 @@
     "org.freedesktop.Sdk.Extension.rust-stable",
     "org.freedesktop.Sdk.Extension.llvm22"
   ],
-  "command": "remote-app",
+  "command": "enzim-remote",
   "finish-args": [
     "--socket=wayland",
     "--device=dri",
@@ -109,8 +109,8 @@
       "name": "remote",
       "buildsystem": "simple",
       "build-commands": [
-        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin remote-app",
-        "install -Dm755 target/release/remote-app /app/bin/remote-app",
+        "cargo build --locked --offline --release --jobs \"${FLATPAK_BUILDER_N_JOBS:-2}\" --bin enzim-remote",
+        "install -Dm755 target/release/enzim-remote /app/bin/enzim-remote",
         "install -Dm644 assets/dev.enzim.Remote.desktop /app/share/applications/dev.enzim.Remote.desktop",
         "install -Dm644 packaging/flatpak/dev.enzim.Remote.metainfo.xml /app/share/metainfo/dev.enzim.Remote.metainfo.xml",
         "install -Dm644 assets/dev.enzim.Remote.svg /app/share/icons/hicolor/scalable/apps/dev.enzim.Remote.svg",

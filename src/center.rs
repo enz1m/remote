@@ -147,7 +147,7 @@ impl App {
         };
         match CenterHost::spawn(provision, metadata(), registry()) {
             Ok(host) => self.center = Some(host),
-            Err(error) => eprintln!("remote-app: center connector disabled: {error}"),
+            Err(error) => eprintln!("enzim-remote: center connector disabled: {error}"),
         }
     }
 

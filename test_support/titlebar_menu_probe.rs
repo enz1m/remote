@@ -4,7 +4,7 @@
 //! # Why this file lives in `_shared/` and not in an app
 //!
 //! Five apps (calendar, files, mail, reader, remote) run the same gate, and
-//! text-app reuses the probe for its overflow tests. Separate copies of a
+//! enzim-text reuses the probe for its overflow tests. Separate copies of a
 //! pixel probe could drift into weaker assertions, so each app includes this
 //! one implementation:
 //!
