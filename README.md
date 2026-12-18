@@ -4,6 +4,8 @@ A native remote connection manager built with [enzUI](https://github.com/enz1m/e
 Work with embedded remote desktops, with saved profiles, folders
 and per-host connection settings.
 
+[Remote on enzim.dev](https://enzim.dev/apps/remote)
+
 <table>
   <tr>
     <td align="center"><a href="docs/screenshots/basic-light.png"><img src="docs/screenshots/basic-light.png" width="200" alt="Remote — VNC desktop · light"></a><br><sub>VNC desktop · light</sub></td>
