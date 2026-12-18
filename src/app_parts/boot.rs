@@ -270,6 +270,7 @@ impl App {
                 preference: enzui_iced_widgets::nav_split::SidebarPreference::Automatic,
                 overlay_open: initial_overlay,
             },
+            focus_search_on_mount: false,
             instance: enzui_iced_widgets::single_instance::SingleInstance::standalone(),
             titlebar_overflow_open: false,
             sidebar_action_hover: None,

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.16
+
+- Screen readers can now see and read the app.
+- The app now uses the 26.08 Freedesktop runtime.
+
+## 0.1.15
+
+- The app command is now enzim-remote, and integration with the desktop uses the dev.enzim service names.
+
+## 0.1.14
+
+- The app ID is now dev.enzim.Remote.
+
+## 0.1.13
+
+- Quick Connect now puts Connect inside the address field and ignores empty submissions.
+
 ## 0.1.5 — 2026-11-30
 
 - Translate the app into the supported desktop languages.

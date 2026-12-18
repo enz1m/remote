@@ -181,8 +181,6 @@ pub(crate) fn address_placeholder(app: &App) -> String {
 /// Kept as its own function so the dialog composition reads top-to-bottom as
 /// [address, blurb, recents-or-empty] with no mixing.
 fn address_group(app: &App) -> Element<'_, Message> {
-    let enz = &app.enz_theme;
-
     let inline_error: Option<String> = app
         .quick_connect_address_error
         .as_ref()
@@ -195,28 +193,17 @@ fn address_group(app: &App) -> Element<'_, Message> {
         Message::QuickConnectAddressChanged,
     )
     .size(TextFieldSize::Md)
-    .on_submit(Message::QuickConnectAddressSubmit)
+    .submit_action(
+        crate::l10n::text("remote-connect"),
+        Message::QuickConnectAddressSubmit,
+    )
+    .submit_action_id(address_submit_id())
     .id_prefix("remote-app-quick-address");
     if let Some(msg) = inline_error {
         field = field.error(msg);
     }
 
-    let connect = enz_button(
-        crate::l10n::text("remote-connect"),
-        Message::QuickConnectAddressSubmit,
-    )
-    .kind(ButtonKind::Accent)
-    .size(ButtonSize::Md)
-    .aria_label(crate::l10n::text("remote-connect-to-the-typed-address"))
-    .id(address_submit_id())
-    .into_element();
-
-    enz_hstack(vec![field.into_element(), connect])
-        .gap(SpaceToken::Xs)
-        .cross(CrossAlign::End)
-        .hug_content(false)
-        .spacing_scale(enz.spacing)
-        .into_element()
+    field.into_element()
 }
 
 /// The blurb naming both row actions, then the rows — or the empty state.

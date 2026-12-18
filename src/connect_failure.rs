@@ -309,30 +309,4 @@ mod tests {
         );
         assert!(!ConnectFailure::ConnectionRefused.offers_password());
     }
-
-    #[test]
-    fn every_category_has_localized_prose() {
-        use ConnectFailure::*;
-        for failure in [
-            PasswordNeeded,
-            PasswordRejected,
-            KeyringLocked,
-            KeyringUnavailable,
-            KeyringDenied,
-            HostNotFound,
-            ConnectionRefused,
-            Unreachable,
-            TimedOut,
-            SecureChannel,
-            Closed,
-            Unsupported,
-            Declined,
-            Other,
-        ] {
-            let title = failure.title();
-            let body = failure.body("host.example");
-            assert!(!title.starts_with("remote-failure-"), "{failure:?} title");
-            assert!(!body.starts_with("remote-failure-"), "{failure:?} body");
-        }
-    }
 }

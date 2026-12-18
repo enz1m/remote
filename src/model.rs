@@ -1,4 +1,4 @@
-//! Core domain model for remote-app.
+//! Core domain model for enzim-remote.
 //!
 //! Pure: no I/O, no iced, no rusqlite, so it compiles standalone and its tests
 //! run quickly.

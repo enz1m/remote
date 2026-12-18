@@ -354,6 +354,9 @@ impl App {
                 return self.update_inner(match command {
                     crate::shortcuts::Command::NewConnection => Message::FormOpenAdd,
                     crate::shortcuts::Command::QuickConnect => Message::QuickConnectOpen,
+                    crate::shortcuts::Command::FocusSearch => {
+                        return crate::view::focus_connection_search(self);
+                    }
                     crate::shortcuts::Command::Help => {
                         return self.dialogs.open(
                             crate::shortcuts::Dialog::Help,
@@ -845,7 +848,10 @@ impl App {
 // ---------------------------------------------------------------------------
 
 fn main() -> iced::Result {
-    enzui_iced_core::crash_report::CrashReporter::for_app("remote-app", env!("CARGO_PKG_VERSION"));
+    enzui_iced_core::crash_report::CrashReporter::for_app(
+        "enzim-remote",
+        env!("CARGO_PKG_VERSION"),
+    );
     use enzui_iced_widgets::single_instance::{InstanceStart, SingleInstance};
     let (instance, intent) = match SingleInstance::start(DESKTOP_APP_ID) {
         InstanceStart::Forwarded => return Ok(()),
@@ -1003,10 +1009,10 @@ mod connect_plumbing_tests;
 //
 
 /// The Wayland/desktop application identity, the basename of the
-/// shipped `io.github.enzui.Remote.desktop`, carried onto the main window through the
+/// shipped `dev.enzim.Remote.desktop`, carried onto the main window through the
 /// framework's validated descriptor so the compositor and the desktop entry
 /// agree (window grouping, icon, `StartupWMClass`).
-const DESKTOP_APP_ID: &str = "io.github.enzui.Remote";
+const DESKTOP_APP_ID: &str = "dev.enzim.Remote";
 
 fn with_desktop_identity(settings: iced::window::Settings) -> iced::window::Settings {
     enzui_iced_widgets::app_shell::DesktopApplicationIdentity::new(DESKTOP_APP_ID)

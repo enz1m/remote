@@ -1,4 +1,4 @@
-//! Credential keys for remote-app profiles, and the three-valued
+//! Credential keys for enzim-remote profiles, and the three-valued
 //! [`KeyringBadge`] that reports whether a profile has a stored secret.
 //!
 //! The store itself is the framework's async, cancellable

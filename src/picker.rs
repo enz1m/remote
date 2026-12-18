@@ -411,7 +411,7 @@ pub mod tests {
     //! An in-process [`PortalBackend`] the reducer tests inject, so the whole
     //! outcome flow is exercised with no D-Bus, no session bus and no dialog on
     //! anyone's desktop. It records what was asked for and scripts one reply —
-    //! the same shape as mail-app's and music-app's `ScriptedBackend`.
+    //! the same shape as enzim-mail's and enzim-music's `ScriptedBackend`.
 }
 
 #[cfg(test)]

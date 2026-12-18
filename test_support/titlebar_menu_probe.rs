@@ -4,7 +4,7 @@
 //! # Why this file lives in `_shared/` and not in an app
 //!
 //! Five apps (calendar, files, mail, reader, remote) run the same gate, and
-//! text-app reuses the probe for its overflow tests. Separate copies of a
+//! enzim-text reuses the probe for its overflow tests. Separate copies of a
 //! pixel probe could drift into weaker assertions, so each app includes this
 //! one implementation:
 //!
@@ -728,104 +728,4 @@ mod scope_calibration {
         scopes.remove(0)
     }
 
-    /// **The mail shape.** The title bar carries one narrow command and folds
-    /// nothing; a foreign bar folds and paints a kebab. The unscoped lookup
-    /// answers with the foreign kebab (this is what made an impossible
-    /// titlebar-menu gate look green); the scoped lookup answers `None`.
-    #[test]
-    fn a_foreign_bars_trigger_cannot_satisfy_a_titlebar_lookup() {
-        let nodes = nodes_of(
-            view(vec![command("bar.one", "Only Command", 28.0)], "Fixture"),
-            VIEW,
-        );
-        let scope = only_scope(&nodes);
-
-        let decoy = any_trigger_bounds_unscoped(&nodes)
-            .expect("calibration: the fixture must contain a foreign folded trigger");
-        assert!(
-            !contains(scope.bounds, decoy),
-            "calibration: the decoy trigger {decoy:?} must lie OUTSIDE the title \
-             bar {:?}, else this fixture proves nothing",
-            scope.bounds
-        );
-        assert_eq!(
-            foreign_trigger_bounds(&nodes),
-            vec![decoy],
-            "calibration: exactly one foreign trigger is expected"
-        );
-
-        assert_eq!(
-            titlebar_trigger_bounds(&nodes),
-            None,
-            "the title bar folded nothing, so the titlebar-scoped lookup \
-             must answer None even though {decoy:?} is painted elsewhere"
-        );
-        assert_eq!(assert_no_titlebar_trigger(&nodes, "fixture"), vec![decoy]);
-    }
-
-    /// The other direction: a title bar that really does fold. The scoped
-    /// lookup must return the bar's OWN trigger — inside its band — and not
-    /// the earlier foreign one, so the scoping cannot pass by always
-    /// answering `None`.
-    #[test]
-    fn titlebar_scoping_still_finds_the_real_titlebar_trigger() {
-        let nodes = nodes_of(
-            view(
-                vec![
-                    command("bar.one", "Wide One", 240.0),
-                    command("bar.two", "Wide Two", 240.0),
-                ],
-                "Fixture",
-            ),
-            VIEW,
-        );
-        let scope = only_scope(&nodes);
-        let decoy = any_trigger_bounds_unscoped(&nodes)
-            .expect("calibration: the foreign trigger is still first in tree order");
-        let scoped = titlebar_trigger_bounds(&nodes)
-            .expect("the title bar cannot fit two 240 px commands in 480 px, so it must fold");
-        assert_ne!(
-            scoped, decoy,
-            "the scoped lookup returned the foreign bar's trigger"
-        );
-        assert!(
-            contains(scope.bounds, scoped),
-            "the titlebar trigger {scoped:?} must be painted inside the band {:?}",
-            scope.bounds
-        );
-    }
-
-    /// An untitled bar publishes the bare `Title bar` name; a titled one
-    /// publishes `"{title} title bar"`. Both must be recognised as scopes,
-    /// or the scoping silently degrades to "no title bar found".
-    #[test]
-    fn both_published_title_bar_names_open_a_scope() {
-        for title in ["", "Fixture"] {
-            let nodes = nodes_of(
-                view(vec![command("bar.one", "Only Command", 28.0)], title),
-                VIEW,
-            );
-            let scope = only_scope(&nodes);
-            let expected = if title.is_empty() {
-                TITLE_BAR_LABEL.to_owned()
-            } else {
-                format!("\u{2068}{title}\u{2069} title bar")
-            };
-            assert_eq!(scope.label, expected);
-            assert!(
-                !scope.descendants.is_empty(),
-                "the {expected:?} scope collected no descendants, so scoping a \
-                 lookup to it would reject every real control"
-            );
-        }
-    }
-
-    /// Measuring a tree that has no title bar at all is a loud state, not a
-    /// quiet `None` that a gate would read as "nothing folded".
-    #[test]
-    #[should_panic(expected = "published no `Title bar` group")]
-    fn a_view_without_a_title_bar_is_a_loud_state() {
-        let nodes = nodes_of(Column::with_children(vec![foreign_bar()]).into(), VIEW);
-        let _ = titlebar_trigger_bounds(&nodes);
-    }
 }

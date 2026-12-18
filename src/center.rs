@@ -22,7 +22,7 @@ use super::*;
 
 /// The app id the center credential is enrolled under.
 #[cfg(not(test))]
-pub(crate) const CENTER_APP_ID: &str = "io.github.enzui.Remote";
+pub(crate) const CENTER_APP_ID: &str = "dev.enzim.Remote";
 /// The most rows one listing returns.
 pub(crate) const LIST_LIMIT: usize = 200;
 
@@ -147,7 +147,7 @@ impl App {
         };
         match CenterHost::spawn(provision, metadata(), registry()) {
             Ok(host) => self.center = Some(host),
-            Err(error) => eprintln!("remote-app: center connector disabled: {error}"),
+            Err(error) => eprintln!("enzim-remote: center connector disabled: {error}"),
         }
     }
 
