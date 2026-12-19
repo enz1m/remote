@@ -289,7 +289,7 @@ fn body_column<'a>(app: &'a App, form: &'a ConnectionForm) -> Element<'a, Messag
     {
         let mut routing = Vec::new();
         if form.protocol == crate::model::Protocol::Moonlight {
-            routing.push(enz_text("Moonlight requires UDP. Use a VPN; ordinary SSH TCP forwarding cannot route its stream.")
+            routing.push(enz_text(crate::l10n::text("remote-moonlight-udp-note"))
                 .size(TextSize::Caption).tone(TextTone::Muted).full_width().into_element());
         }
         if form.protocol != crate::model::Protocol::Moonlight
@@ -393,7 +393,7 @@ fn connection_group<'a>(
         )
         .into_element();
 
-    let support = enz_text("VNC, RDP, SPICE, RustDesk direct or ID/relay access, and paired Sunshine/Moonlight desktops. SSH tunnels are available for TCP connections.")
+    let support = enz_text(crate::l10n::text("remote-protocols-summary"))
         .size(TextSize::Caption2)
         .tone(TextTone::Muted)
         .full_width()
@@ -530,7 +530,7 @@ fn credentials_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a
     };
     if form.protocol == Protocol::RustDesk {
         rows.push(compact_row("Connect by RustDesk ID")
-            .subtitle("Numeric hosts use ID discovery automatically. Empty server settings use the official RustDesk service.")
+            .subtitle(crate::l10n::text("remote-rustdesk-host-hint"))
             .subtitle_wrap(true).switch(form.rustdesk_id_mode, Message::FormRustDeskIdModeChanged).into_element());
         if form.rustdesk_id_mode
             || (!form.host.is_empty() && form.host.bytes().all(|byte| byte.is_ascii_digit()))
@@ -624,7 +624,7 @@ fn credentials_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a
 /// Jump-host routing and the selected transport’s authentication policy.
 fn tunnel_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Message> {
     let host = compact_row(crate::l10n::text("remote-jump-host"))
-        .subtitle("Tunnel through this host first. Empty means no tunnel.")
+        .subtitle(crate::l10n::text("remote-ssh-jump-host-hint"))
         .subtitle_wrap(true)
         .entry(
             &form.tunnel_host,
@@ -654,14 +654,14 @@ fn tunnel_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Mes
 
     if form.has_tunnel() {
         children.push(compact_row("SSH identity file")
-            .subtitle("Empty uses your SSH agent or default keys. Host keys must already be trusted in OpenSSH.")
+            .subtitle(crate::l10n::text("remote-ssh-key-hint"))
             .subtitle_wrap(true)
             .entry(&form.tunnel_identity, "/home/you/.ssh/id_ed25519", Message::FormTunnelIdentityChanged)
             .into_element());
         if form.had_tunnel_password || form.tunnel_legacy_password {
             children.push(
                 compact_row("Legacy password authentication")
-                    .subtitle("Password login is not supported for SSH tunnels.")
+                    .subtitle(crate::l10n::text("remote-ssh-password-unsupported"))
                     .control(
                         enz_button(
                             "Use keys / agent",
@@ -683,7 +683,7 @@ fn tunnel_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Mes
         .into_element();
 
     enz_preferences_group(content)
-        .title("SSH jump host")
+        .title(&crate::l10n::text("remote-ssh-jump-host"))
         .spacing_scale(enz.spacing)
         .into_element()
 }
@@ -694,7 +694,7 @@ fn tunnel_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Mes
 /// groups, filters or paints by tag.
 fn organization_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Message> {
     let group = compact_row("Group")
-        .subtitle("Slash-delimited path for sidebar grouping. Empty is ungrouped.")
+        .subtitle(crate::l10n::text("remote-group-path-hint"))
         .subtitle_wrap(true)
         .entry(&form.group, "Work/Servers", Message::FormGroupChanged)
         .into_element();
@@ -806,14 +806,14 @@ fn display_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Me
 /// `disable_clipboard` polarity.
 fn options_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Message> {
     let clipboard = compact_row("Disable clipboard sharing")
-        .subtitle("New sessions for this connection start with the clipboard off.")
+        .subtitle(crate::l10n::text("remote-disable-clipboard-hint"))
         .subtitle_wrap(true)
         .switch(form.disable_clipboard, Message::FormDisableClipboardToggled)
         .into_element();
 
     // An empty MAC is optional; only non-empty malformed input gets an error.
     let mut mac = compact_row("MAC Address (WoL)")
-        .subtitle("For Wake-on-LAN.")
+        .subtitle(crate::l10n::text("remote-wol-hint"))
         .entry(
             &form.wol_mac,
             "aa:bb:cc:dd:ee:ff",
@@ -828,7 +828,7 @@ fn options_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Me
     // `App::deliver_macro_to_session` consults — so this switch really does
     // stop keystrokes reaching the remote, rather than only relabelling a chip.
     let view_only = compact_row("Open read-only")
-        .subtitle("New sessions start view-only: no keyboard or pointer is forwarded.")
+        .subtitle(crate::l10n::text("remote-view-only-hint"))
         .subtitle_wrap(true)
         .switch(form.view_only, Message::FormViewOnlyToggled)
         .into_element();
@@ -837,13 +837,13 @@ fn options_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Me
     // what make an enabled policy finite. They stay editable while it is off so
     // the bounds can be set before it is switched on.
     let reconnect = compact_row("Reconnect automatically")
-        .subtitle("After an unexpected disconnection, try again with a growing delay.")
+        .subtitle(crate::l10n::text("remote-reconnect-hint"))
         .subtitle_wrap(true)
         .switch(form.reconnect_enabled, Message::FormReconnectToggled)
         .into_element();
 
     let mut attempts = compact_row("Reconnect attempts")
-        .subtitle("How many times to try before giving up.")
+        .subtitle(crate::l10n::text("remote-reconnect-attempts-hint"))
         .subtitle_wrap(true)
         .entry(
             &form.reconnect_attempts,
@@ -856,7 +856,7 @@ fn options_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Me
     let attempts = attempts.into_element();
 
     let mut ceiling = compact_row("Longest wait (seconds)")
-        .subtitle("The delay stops growing here.")
+        .subtitle(crate::l10n::text("remote-reconnect-max-delay-hint"))
         .subtitle_wrap(true)
         .entry(
             &form.reconnect_ceiling,
@@ -875,7 +875,7 @@ fn options_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Me
         Protocol::Ssh => vec![mac],
         Protocol::Moonlight => vec![
             compact_row("Allow clipboard text input")
-                .subtitle("The Type clipboard text action types into the remote app. Moonlight does not synchronize clipboards in either direction.")
+                .subtitle(crate::l10n::text("remote-moonlight-clipboard-hint"))
                 .subtitle_wrap(true)
                 .switch(!form.disable_clipboard, |enabled| Message::FormDisableClipboardToggled(!enabled))
                 .into_element(),
@@ -884,7 +884,7 @@ fn options_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Me
     };
     if form.protocol == Protocol::Vnc {
         rows.push(compact_row("Require verified TLS (VeNCrypt)")
-            .subtitle("Requires a trusted host certificate and VeNCrypt 0.2. Refuses plaintext downgrade.")
+            .subtitle(crate::l10n::text("remote-vnc-tls-hint"))
             .subtitle_wrap(true).switch(form.vnc_tls, Message::FormVncTlsChanged).into_element());
         if form.vnc_tls || !form.vnc_fingerprint.is_empty() {
             let mut fingerprint = compact_row(crate::l10n::text("remote-vnc-fingerprint"))
@@ -971,7 +971,7 @@ fn media_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Mess
     }
     if matches!(form.protocol, Protocol::Rdp | Protocol::Spice) {
         rows.push(compact_row("Resize remote display with this window")
-            .subtitle("Requires host display-control support or the SPICE guest agent. Disabled in view-only sessions.")
+            .subtitle(crate::l10n::text("remote-display-resize-hint"))
             .subtitle_wrap(true).switch(form.dynamic_resize, Message::FormDynamicResizeChanged).into_element());
     }
     enz_preferences_group(
@@ -996,7 +996,7 @@ fn port_forward_section<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Vec<Ele
     // The group already shows "Port forwarding" as its heading, so the row names
     // its action.
     let header = compact_row("Add a forward rule")
-        .subtitle("Additional TCP forwarding rules run while this connection is active.")
+        .subtitle(crate::l10n::text("remote-port-forwarding-hint"))
         .subtitle_wrap(true)
         .icon("action.add")
         .action("Add Rule", Message::RuleAdded)
@@ -1021,8 +1021,8 @@ fn port_forward_section<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Vec<Ele
                 .spacing_scale(enz.spacing)
                 .into_element(),
         )
-        .title("Port forwarding")
-        .description("SSH tunnel rules (-L, -R, -D)")
+        .title(&crate::l10n::text("remote-port-forwarding-title"))
+        .description(&crate::l10n::text("remote-port-forwarding-desc"))
         .spacing_scale(enz.spacing)
         .into_element(),
     );
