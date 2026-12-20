@@ -28,7 +28,9 @@ pub(crate) fn localizer() -> Localizer {
     let mut catalog = CatalogBuilder::new();
     for (locale, source) in EMBEDDED_LOCALES {
         if locale == "en-US" {
-            catalog.add_resource(locale, source).expect("valid English catalog");
+            catalog
+                .add_resource(locale, source)
+                .expect("valid English catalog");
         } else if let Err(error) = catalog.add_resource(locale, source) {
             eprintln!("warning: skipping invalid locale {locale:?}: {error}");
         }
