@@ -174,6 +174,7 @@ pub struct App {
     /// Caller-owned open state for the titlebar's measured action overflow.
     /// Geometry remains view-derived; this flag only controls presentation of
     /// the already-folded commands.
+    pub about_open: bool,
     pub titlebar_overflow_open: bool,
 
     pub import_menu_open: bool,

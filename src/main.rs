@@ -4,6 +4,7 @@
 
 #![deny(unconditional_recursion)]
 
+mod about;
 #[cfg(feature = "center")]
 mod center;
 mod connect_failure;
@@ -371,6 +372,10 @@ impl App {
             Message::WindowResized(size) => return self.reduce1_window_resized_1(size),
             Message::CloseSidebarOverlay => return self.reduce1_close_sidebar_overlay_2(),
             Message::SidebarState(next) => return self.reduce1_sidebar_state_3(next),
+            Message::AppAbout(event) => {
+                self.titlebar_overflow_open = false;
+                return event.update(&mut self.about_open);
+            }
             Message::ToggleTitlebarOverflow => return self.reduce1_toggle_titlebar_overflow_4(),
             Message::CloseTitlebarOverflow => {
                 self.titlebar_overflow_open = false;

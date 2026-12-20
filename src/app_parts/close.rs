@@ -179,7 +179,8 @@ impl App {
 
     /// Whether a dialog or chooser owns keyboard traversal.
     pub fn modal_open(&self) -> bool {
-        !self.dialogs.is_empty()
+        self.about_open
+            || !self.dialogs.is_empty()
             || self.transfer_picker.is_pending()
             || self.form.is_some()
             || self.quick_connect_open

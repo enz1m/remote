@@ -85,6 +85,9 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
         .with_label(crate::l10n::text("remote-keyboard-shortcuts"))
         .with_icon(Icon::named("keyboard")),
     ));
+    actions.push(crate::about::INFO.action(Message::AppAbout(
+        enzui_iced_widgets::about_dialog::AboutAction::Show,
+    )));
     bar.actions(actions, Message::ToggleTitlebarOverflow)
         .action_dismiss(Message::CloseTitlebarOverflow)
         .overflow_open(app.titlebar_overflow_open)

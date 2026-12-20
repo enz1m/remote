@@ -17,6 +17,7 @@ use crate::{SaveIntent, SecretSlot};
 
 #[derive(Debug, Clone)]
 pub enum Message {
+    AppAbout(enzui_iced_widgets::about_dialog::AboutAction),
     AppCommand(crate::shortcuts::Command),
     FormSectionChanged(crate::form::FormSection, bool),
     // Navigation / shell
@@ -505,6 +506,7 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::WindowResized(..) => "WindowResized",
             Self::CloseSidebarOverlay => "CloseSidebarOverlay",
             Self::SidebarState(..) => "SidebarState",
+            Self::AppAbout(_) => "AppAbout",
             Self::ToggleTitlebarOverflow => "ToggleTitlebarOverflow",
             Self::ToggleImportMenu => "ToggleImportMenu",
             Self::CloseImportMenu => "CloseImportMenu",

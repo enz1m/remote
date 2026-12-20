@@ -272,6 +272,7 @@ impl App {
             },
             focus_search_on_mount: false,
             instance: enzui_iced_widgets::single_instance::SingleInstance::standalone(),
+            about_open: false,
             titlebar_overflow_open: false,
             sidebar_action_hover: None,
             db_notice_dismissed: false,
