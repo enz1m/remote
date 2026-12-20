@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.18
+
+- Choose About Remote from the menu to see the app version, licence, website and source code.
+
 ## 0.1.17
 
 - This update includes enzUI support for clearing search fields and more even borders around full-width content.
