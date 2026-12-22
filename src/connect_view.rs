@@ -371,7 +371,8 @@ fn type_row<'a>(
         .icon("monitor-cog")
         .control(list)
         .accessory_width(width)
-        .label_min_width(64.0)
+        // The icon and the label's longest word.
+        .label_min_width(44.0 + enzui_iced_theme::text_scale::effective().apply_px(72.0))
         .into_element()
 }
 
