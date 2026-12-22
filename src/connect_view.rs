@@ -484,7 +484,7 @@ fn recent_row<'a>(
     let forget = with("remote-forget-endpoint", "endpoint", recent.endpoint());
     trailing.push(
         enz_toolbar_icon("x", Message::RecentForget(key.clone()))
-            .tooltip(forget.clone())
+            .tooltip("")
             .aria_label(forget)
             .id(recent_action_id(&key, "forget"))
             .into_element(),

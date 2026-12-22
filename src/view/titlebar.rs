@@ -111,7 +111,7 @@ pub(crate) fn sidebar_titlebar(app: &App) -> Element<'_, Message> {
         )
         .push(
             enz_toolbar_icon("action.add", Message::FormOpenAdd)
-                .tooltip(crate::l10n::text("remote-new-connection"))
+                .tooltip("")
                 .aria_label(crate::l10n::text("remote-new-connection"))
                 .id(add_button_id())
                 .into_element(),

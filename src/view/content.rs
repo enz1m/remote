@@ -75,7 +75,7 @@ pub(crate) fn connection_edit_action_item<'a>(
             .with_icon(Icon::named(EDIT_ICON)),
         move |_, _| {
             enz_toolbar_icon(EDIT_ICON, Message::FormOpenEdit(pid))
-                .tooltip(crate::l10n::text("remote-edit"))
+                .tooltip("")
                 .aria_label(crate::l10n::text("remote-edit"))
                 .id(edit_button_id(pid))
                 .into_element()
