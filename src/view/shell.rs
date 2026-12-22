@@ -5,7 +5,7 @@ use super::*;
 /// Flush content with an independent sidebar header.
 pub(crate) fn shell_tokens(enz: &EnzTheme) -> ShellTokens {
     ShellTokens {
-        sidebar_width: enz.sizing.sidebar_width,
+        sidebar_width: enzui_iced_theme::text_scale::effective().apply_px(enz.sizing.sidebar_width),
         sidebar_width_adaptive: false,
         sidebar_header: SidebarHeader::Inside,
         ..ShellTokens::flush_page()
