@@ -10,6 +10,11 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
         .selected_profile
         .and_then(|pid| app.profiles.iter().find(|x| x.id == pid));
 
+    // Larger text leaves a narrow window no room for the name and the address;
+    // the page below repeats the address.
+    let text_scale = enzui_iced_theme::text_scale::effective();
+    let address_fits = app.window_width >= text_scale.apply_px(400.0);
+
     let mut bar = enz_title_bar().id("remote-app-window");
     bar = match selected {
         Some(p) if app.has_connected_session(p.id) => bar,
@@ -44,7 +49,7 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
             bar.push(
                 iced::widget::Row::new()
                     .push(name)
-                    .push(iced::widget::container(address).width(Length::Shrink.max(180)))
+                    .push(address_fits.then_some(address))
                     .spacing(app.enz_theme.spacing.sm())
                     .align_y(iced::Alignment::Center)
                     .width(Length::Fill),
