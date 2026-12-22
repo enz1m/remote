@@ -303,14 +303,42 @@ pub enum FormSection {
     Display,
 }
 
+/// What is known about the computer behind the typed address.
+#[derive(Debug, Clone, Default)]
+pub enum TypeSearch {
+    #[default]
+    Idle,
+    /// Asking the computer. Letting go of the lookup stops it.
+    Looking(std::sync::Arc<crate::lookup::Lookup>),
+    /// The computer answered as the form's protocol.
+    Found,
+    Nothing,
+    /// The address cannot be read.
+    Invalid(crate::quick_connect::AddressParseError),
+}
+
+/// The part of the form that only a new connection has.
+#[derive(Debug, Clone)]
+pub struct NewConnection {
+    /// Keep the connection in the library. Off, it lasts until it ends.
+    pub save: bool,
+    /// Whether the user picked the connection type.
+    pub picked: bool,
+    pub search: TypeSearch,
+    pub more: bool,
+    pub recents: bool,
+    /// Connect was pressed without the user name the computer needs.
+    pub username_missing: bool,
+}
+
 /// The editable values and expanded sections of a connection form.
 #[derive(Debug, Clone)]
 pub struct ConnectionForm {
-    /// `Some(id)` edits that profile; `None` adds a new one. This is the only
-    /// mode flag — there is no separate `is_edit` bool that could disagree
-    /// with it.
+    /// `Some(id)` edits that profile; `None` adds a new one.
     pub editing: Option<Uuid>,
-    pub connect_on_save: bool,
+    /// Present exactly while the form adds a connection. Its `host` then holds
+    /// the address as typed, which [`Self::settled`] takes apart.
+    pub new: Option<NewConnection>,
     pub sections: std::collections::BTreeSet<FormSection>,
     pub name: String,
     pub host: String,
@@ -433,7 +461,14 @@ impl ConnectionForm {
         let protocol = Protocol::Vnc;
         Self {
             editing: None,
-            connect_on_save: false,
+            new: Some(NewConnection {
+                save: true,
+                picked: false,
+                search: TypeSearch::Idle,
+                more: false,
+                recents: false,
+                username_missing: false,
+            }),
             sections: Default::default(),
             name: String::new(),
             host: String::new(),
@@ -493,7 +528,7 @@ impl ConnectionForm {
     pub fn for_profile(p: &ConnectionProfile) -> Self {
         Self {
             editing: Some(p.id),
-            connect_on_save: false,
+            new: None,
             sections: Default::default(),
             name: p.name.clone(),
             host: p.host.clone(),
@@ -658,15 +693,6 @@ impl ConnectionForm {
                 && !(!self.host.is_empty() && self.host.bytes().all(|byte| byte.is_ascii_digit())))
     }
 
-    /// The dialog title.
-    pub fn title(&self) -> &'static str {
-        if self.editing.is_some() {
-            "Edit Connection"
-        } else {
-            "New Connection"
-        }
-    }
-
     /// The port, or `None` when the text is not a port.
     pub fn port_value(&self) -> Option<u16> {
         parse_port(&self.port)
@@ -737,6 +763,67 @@ impl ConnectionForm {
         if !self.port_touched {
             self.port = protocol.default_port().to_string();
         }
+    }
+
+    /// What the typed address says, once it can be read.
+    fn address(&self) -> Option<crate::quick_connect::ParsedAddress> {
+        crate::quick_connect::parse_address(&self.host).ok()
+    }
+
+    /// The port an address like `box:3390` names. It wins over the port field.
+    pub fn address_port(&self) -> Option<u16> {
+        self.new.as_ref()?;
+        self.address()?.port
+    }
+
+    /// Take a newly typed address. One that names its own type settles it.
+    pub fn type_address(&mut self, text: String, available: impl Fn(Protocol) -> bool) {
+        self.host = text;
+        let named = self.address().and_then(|address| address.protocol);
+        let Some(new) = self.new.as_mut() else {
+            return;
+        };
+        new.search = TypeSearch::Idle;
+        if let Some(protocol) = named.filter(|protocol| available(*protocol)) {
+            new.picked = false;
+            new.search = TypeSearch::Found;
+            self.pick_protocol(protocol);
+        }
+    }
+
+    /// Whether the connection type is certain: picked, named by the address, or
+    /// confirmed by the computer. No password leaves the form before that.
+    pub fn type_known(&self) -> bool {
+        self.new
+            .as_ref()
+            .is_none_or(|new| new.picked || matches!(new.search, TypeSearch::Found))
+    }
+
+    /// The draft as it would be saved or dialled, with a typed address taken
+    /// apart into host, port and user name. `None` while it is incomplete.
+    pub fn settled(&self) -> Option<Self> {
+        let mut draft = self.clone();
+        if draft.new.is_some() {
+            if !draft.type_known() {
+                return None;
+            }
+            let address = draft.address()?;
+            // These name the endpoint, which is about to be spelled differently.
+            let accepted = draft.plaintext_acknowledged();
+            let pinned = draft.vnc_fingerprint_error().is_none();
+            draft.host = address.host;
+            if let Some(port) = address.port {
+                draft.port = port.to_string();
+            }
+            if draft.username.trim().is_empty() {
+                draft.username = address.username;
+            }
+            draft.set_plaintext_ack(accepted);
+            if pinned {
+                draft.set_vnc_fingerprint(draft.vnc_fingerprint.clone());
+            }
+        }
+        draft.can_save().then_some(draft)
     }
 
     /// Whether Save may proceed.

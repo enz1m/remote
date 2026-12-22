@@ -132,6 +132,42 @@ fn retry_after_editing_a_failed_certificate_pin_reaches_connected() {
     assert_eq!(app.session_status_for(pid), SessionStatus::Connected);
 }
 
+#[test]
+fn a_connection_that_is_not_kept_reaches_no_store_and_ends_with_its_session() {
+    let (mut app, _) = App::boot_with_db(Some(":memory:"));
+    app.backends.register(Arc::new(RecordingBackend::new()));
+    let library = app.profiles.len();
+    let stored = app.db.count().unwrap();
+
+    let _ = app.update(Message::FormOpenAdd);
+    let _ = app.update(Message::FormHostChanged("alice@127.0.0.1:1".into()));
+    let _ = app.update(Message::FormPasswordChanged("typed".into()));
+    let _ = app.update(Message::FormKeepChanged(false));
+    let _ = app.update(Message::FormConnect);
+    assert!(
+        app.form.is_some() && app.dispatched_connects.is_empty(),
+        "nothing is dialled while the connection type is unknown"
+    );
+
+    let _ = app.update(Message::FormProtocolPicked(Protocol::Vnc));
+    let _ = app.update(Message::FormConnect);
+    let profile = app.profiles.last().unwrap().clone();
+    assert_eq!(
+        (
+            profile.host.as_str(),
+            profile.port,
+            profile.username.as_str()
+        ),
+        ("127.0.0.1", 1, "alice")
+    );
+    assert_eq!(app.session_passwords[&profile.id].as_str(), "typed");
+    assert_eq!(app.db.count().unwrap(), stored);
+
+    let _ = app.update(Message::SessionAction(profile.id));
+    assert_eq!(app.profiles.len(), library);
+    assert!(app.session_passwords.is_empty() && app.temporary_profiles.is_empty());
+}
+
 type Dialled = (
     Option<String>,
     Result<(Vec<SessionEvent>, Option<crate::protocol::SessionStream>), ProtocolError>,

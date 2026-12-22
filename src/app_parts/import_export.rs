@@ -181,8 +181,14 @@ impl App {
     /// Bounded by construction: the bytes come from state this app already
     /// holds, so there is nothing here to admit or refuse.
     fn run_export(&self, path: &std::path::Path) -> TransferResult {
-        let json = crate::portable::export_json(&self.profiles);
-        let count = self.profiles.len();
+        let saved: Vec<_> = self
+            .profiles
+            .iter()
+            .filter(|profile| !self.temporary_profiles.contains(&profile.id))
+            .cloned()
+            .collect();
+        let json = crate::portable::export_json(&saved);
+        let count = saved.len();
         Self::export_result(path, count, save_export(path, json.as_bytes()))
     }
 

@@ -98,13 +98,6 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
 
 pub(crate) fn sidebar_titlebar(app: &App) -> Element<'_, Message> {
     let actions = iced::widget::Row::new()
-        .push(
-            enz_toolbar_icon("zap", Message::QuickConnectOpen)
-                .tooltip(crate::l10n::text("remote-quick-connect"))
-                .aria_label(crate::l10n::text("remote-quick-connect"))
-                .id(quick_connect_button_id())
-                .into_element(),
-        )
         // The import menu's bar reserves room after its trigger; a toolbar
         // icon's box keeps the header's icons on one 32 px pitch.
         .push(

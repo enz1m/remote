@@ -320,9 +320,12 @@ impl<T: Transport> RemoteProtocol for DesktopBackend<T> {
         profile: &ConnectionProfile,
         password: Option<&str>,
     ) -> Result<(Vec<SessionEvent>, Option<SessionStream>), ProtocolError> {
-        if profile.protocol != T::PROTOCOL
-            || (T::PROTOCOL == Protocol::Rdp && profile.username.trim().is_empty())
-        {
+        if T::PROTOCOL == Protocol::Rdp && profile.username.trim().is_empty() {
+            return Err(ProtocolError::Refused(
+                "This computer needs a user name. Edit the connection to add one.".into(),
+            ));
+        }
+        if profile.protocol != T::PROTOCOL {
             return Err(ProtocolError::Refused(
                 "The profile does not meet the transport requirements.".into(),
             ));

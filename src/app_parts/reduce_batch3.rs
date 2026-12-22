@@ -263,57 +263,7 @@ impl App {
         Task::none()
     }
 
-    pub(crate) fn reduce3_quick_connect_open_104(&mut self) -> Task<Message> {
-        self.quick_connect_open = true;
-
-        Task::none()
-    }
-
-    pub(crate) fn reduce3_quick_connect_dismiss_105(&mut self) -> Task<Message> {
-        self.dismiss_quick_connect_focus(enzui_iced_core::modal::DismissCause::CancelAction)
-    }
-
-    pub(crate) fn reduce3_quick_connect_recent_107(&mut self, key: String) -> Task<Message> {
-        // Seed and present the form rather than connecting, so the user confirms first.
-        let Some(recent) = crate::quick_connect::find(&self.recents, &key) else {
-            return Task::none();
-        };
-        let profile = recent.to_profile();
-        // An add form, because `for_profile` sets `editing` for an id not in
-        // `self.profiles`, which `save_form` declines.
-        let mut form = ConnectionForm::for_add();
-        form.connect_on_save = true;
-        form.name = profile.name.clone();
-        form.host = profile.host.clone();
-        form.port = profile.port.to_string();
-        form.port_touched = true;
-        form.protocol = profile.protocol;
-        form.username = profile.username.clone();
-        self.form = Some(form);
-        self.quick_connect_open = false;
-
-        Task::none()
-    }
-
-    pub(crate) fn reduce3_quick_connect_save_recent_108(&mut self, key: String) -> Task<Message> {
-        let Some(recent) = crate::quick_connect::find(&self.recents, &key) else {
-            return Task::none();
-        };
-        let profile = recent.to_profile();
-        let id = profile.id;
-        // Closing the sheet is the success feedback, so it waits for the write; a
-        // refused write leaves the sheet open for a retry.
-        if !self.settle_profile_write(&profile) {
-            return Task::none();
-        }
-        self.profiles.push(profile);
-        self.selected_profile = Some(id);
-        self.quick_connect_open = false;
-
-        Task::none()
-    }
-
-    pub(crate) fn reduce3_quick_connect_retry_save_109(&mut self, key: String) -> Task<Message> {
+    pub(crate) fn reduce3_recent_retry_save_109(&mut self, key: String) -> Task<Message> {
         // The entry is re-read from the list so the retry writes the original
         // connection time.
         let Some(entry) = crate::quick_connect::find(&self.recents, &key).cloned() else {
@@ -324,68 +274,16 @@ impl App {
         Task::none()
     }
 
-    pub(crate) fn reduce3_quick_connect_forget_recent_110(&mut self, key: String) -> Task<Message> {
+    pub(crate) fn reduce3_recent_forget_110(&mut self, key: String) -> Task<Message> {
         self.forget_recent(&key);
+        self.close_empty_recents();
 
         Task::none()
     }
 
-    pub(crate) fn reduce3_quick_connect_clear_recents_111(&mut self) -> Task<Message> {
+    pub(crate) fn reduce3_recents_clear_111(&mut self) -> Task<Message> {
         self.clear_recents();
-
-        Task::none()
-    }
-
-    pub(crate) fn reduce3_quick_connect_enter_details_112(&mut self) -> Task<Message> {
-        self.quick_connect_open = false;
-        let mut form = ConnectionForm::for_add();
-        form.connect_on_save = true;
-        self.form = Some(form);
-
-        Task::none()
-    }
-
-    pub(crate) fn reduce3_quick_connect_address_changed_113(
-        &mut self,
-        text: String,
-    ) -> Task<Message> {
-        // Typing clears a pinned submit error; the stored error is set only by an
-        // explicit submit.
-        self.quick_connect_address = text;
-        self.quick_connect_address_error = None;
-
-        Task::none()
-    }
-
-    pub(crate) fn reduce3_quick_connect_address_submit_114(&mut self) -> Task<Message> {
-        // `parse_connectable`, so a typed URI cannot seed a form for a protocol the
-        // picker does not offer.
-        let parsed = crate::quick_connect::parse_connectable(&self.quick_connect_address, |p| {
-            self.backends.available(p)
-        });
-        match parsed {
-            Ok(parsed) => {
-                let mut form = ConnectionForm::for_add();
-                form.connect_on_save = true;
-                form.protocol = parsed.protocol;
-                form.host = parsed.host.clone();
-                form.port = parsed.port.to_string();
-                form.port_touched = true;
-                form.username = parsed.username.clone();
-                form.name = if parsed.port == parsed.protocol.default_port() {
-                    parsed.host
-                } else {
-                    format!("{}:{}", parsed.host, parsed.port)
-                };
-                self.form = Some(form);
-                self.quick_connect_open = false;
-                self.quick_connect_address.clear();
-                self.quick_connect_address_error = None;
-            }
-            Err(e) => {
-                self.quick_connect_address_error = Some(e);
-            }
-        }
+        self.close_empty_recents();
 
         Task::none()
     }

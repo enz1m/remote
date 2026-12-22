@@ -673,16 +673,6 @@ impl ConnectionProfile {
                 .collect(),
         }
     }
-
-    /// A short "host:port" for display, elided to just "host" when the port is
-    /// the protocol's default.
-    pub fn host_display(&self) -> String {
-        if self.port == self.protocol.default_port() {
-            self.host.clone()
-        } else {
-            format!("{}:{}", self.host, self.port)
-        }
-    }
 }
 
 // ---------------------------------------------------------------------------

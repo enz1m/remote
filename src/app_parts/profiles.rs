@@ -93,6 +93,10 @@ impl App {
         &self,
         profile: &ConnectionProfile,
     ) -> Result<(), crate::error_boundary::DbWriteFailure> {
+        // Nothing about an unsaved connection reaches disk.
+        if self.temporary_profiles.contains(&profile.id) {
+            return Ok(());
+        }
         self.db
             .upsert(profile)
             .map_err(|err| crate::error_boundary::DbWriteFailure::classify(&err))
@@ -195,16 +199,27 @@ impl App {
     /// (`form_tests::an_invalid_draft_writes_nothing_anywhere`). Then it writes the
     /// row, dispatches the credential ops, and moves committed state; nothing after
     /// the write runs unless the store accepted the row.
-    pub(crate) fn save_form(&mut self) -> Task<Message> {
+    pub(crate) fn save_form(&mut self, connect: bool) -> Task<Message> {
         let Some(form) = self.form.as_ref() else {
             return Task::none();
         };
-        if !form.can_save() {
-            // Deliberately inert rather than partially applied. The Save button
-            // is disabled in this state; this is the belt for a routed
-            // activation that reaches the message anyway.
+        // Deliberately inert rather than partially applied. The Save button is
+        // disabled in this state; this is the belt for a routed activation that
+        // reaches the message anyway.
+        let Some(form) = form.settled() else {
+            return Task::none();
+        };
+        if connect
+            && form.new.is_some()
+            && form.protocol == crate::Protocol::Rdp
+            && form.username.trim().is_empty()
+        {
+            if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                new.username_missing = true;
+            }
             return Task::none();
         }
+        let form = &form;
 
         let reset_connection = self.form_disconnects_session(form);
 
@@ -224,7 +239,6 @@ impl App {
         // The secret never goes through `profile` or `db.upsert`; markers move only in
         // `CredentialSaveResult` after the async store op.
         let id = profile.id;
-        let connect_on_save = form.connect_on_save;
         let expected_password = profile.has_keyring_password;
         let expected_tunnel = profile
             .ssh_tunnel
@@ -251,7 +265,11 @@ impl App {
         // The row lands first. On refusal the draft, dialog and list stay untouched with
         // a notice, Save is the retry, and no keyring secret is left for a missing
         // profile.
+        let temporary = self.temporary_profiles.remove(&id);
         if !self.settle_profile_write(&profile) {
+            if temporary {
+                self.temporary_profiles.insert(id);
+            }
             return Task::none();
         }
 
@@ -263,7 +281,7 @@ impl App {
             !matches!(tunnel_outcome, PasswordOutcome::Unchanged),
         );
 
-        if connect_on_save {
+        if connect {
             self.pending_save_connects.insert(
                 id,
                 crate::app_state::SavedConnectionRequest {

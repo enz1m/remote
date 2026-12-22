@@ -8,6 +8,7 @@ mod about;
 #[cfg(feature = "center")]
 mod center;
 mod connect_failure;
+mod connect_view;
 mod context_menu;
 mod db;
 mod desktop_input;
@@ -25,6 +26,7 @@ mod import_source;
 mod keyring;
 mod l10n;
 mod layout;
+mod lookup;
 mod modal_focus;
 mod model;
 mod moonlight;
@@ -34,7 +36,6 @@ mod picker;
 mod portable;
 mod protocol;
 mod quick_connect;
-mod quick_connect_view;
 mod rdp;
 mod reconnect;
 mod rfb;
@@ -63,6 +64,8 @@ mod boot;
 mod close;
 #[path = "app_parts/connect.rs"]
 mod connect;
+#[path = "app_parts/connect_form.rs"]
+mod connect_form;
 #[path = "app_parts/credentials.rs"]
 mod credentials;
 #[path = "app_parts/delivery.rs"]
@@ -305,6 +308,7 @@ impl App {
         let a11y_pending =
             enzui_iced_widgets::a11y_actions::apply_accessibility_actions::<Message>(routed);
         let task = self.update_inner(message);
+        self.drop_ended_temporaries();
         self.reconcile_open_context_menu();
         self.release_inactive_desktops();
         let _ = self
@@ -352,7 +356,6 @@ impl App {
                 self.context_menu.close();
                 return self.update_inner(match command {
                     crate::shortcuts::Command::NewConnection => Message::FormOpenAdd,
-                    crate::shortcuts::Command::QuickConnect => Message::QuickConnectOpen,
                     crate::shortcuts::Command::FocusSearch => {
                         return crate::view::focus_connection_search(self);
                     }
@@ -676,6 +679,31 @@ impl App {
                 return self.reduce2_form_reconnect_ceiling_changed_64(text);
             }
             Message::FormSave => return self.reduce2_form_save_65(),
+            Message::FormConnect => return self.connect_form(),
+            Message::FormAddressLeft => return self.find_connection_type(false),
+            Message::FormTypeFound(lookup, found) => {
+                self.settle_connection_type(lookup, found);
+                return Task::none();
+            }
+            Message::FormTypeAutomatic => {
+                if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                    new.picked = false;
+                    new.search = crate::form::TypeSearch::Idle;
+                }
+                return self.find_connection_type(false);
+            }
+            Message::FormKeepChanged(keep) => {
+                if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                    new.save = keep;
+                }
+                return Task::none();
+            }
+            Message::FormMoreToggled => {
+                if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                    new.more = !new.more;
+                }
+                return Task::none();
+            }
             Message::FormCancel => return self.reduce2_form_cancel_66(),
             Message::FormDelete => return self.reduce2_form_delete_67(),
             Message::RequestDeleteProfile(id) => return self.reduce2_request_delete_profile_68(id),
@@ -789,33 +817,22 @@ impl App {
             Message::ImportCancel => return self.reduce3_import_cancel_102(),
             Message::DismissTransferResult => return self.reduce3_dismiss_transfer_result_103(),
 
-            // ---- Quick Connect --------------------------------------------
-            Message::QuickConnectOpen => return self.reduce3_quick_connect_open_104(),
-            Message::QuickConnectDismiss => return self.reduce3_quick_connect_dismiss_105(),
-            Message::QuickConnectModalEvent(event) => {
-                return self.reduce_quick_connect_host(event);
-            }
-            Message::QuickConnectRecent(key) => return self.reduce3_quick_connect_recent_107(key),
-            Message::QuickConnectSaveRecent(key) => {
-                return self.reduce3_quick_connect_save_recent_108(key);
-            }
-            Message::QuickConnectRetrySave(key) => {
-                return self.reduce3_quick_connect_retry_save_109(key);
-            }
-            Message::QuickConnectForgetRecent(key) => {
-                return self.reduce3_quick_connect_forget_recent_110(key);
-            }
-            Message::QuickConnectClearRecents => {
-                return self.reduce3_quick_connect_clear_recents_111();
-            }
-            Message::QuickConnectEnterDetails => {
-                return self.reduce3_quick_connect_enter_details_112();
-            }
-            Message::QuickConnectAddressChanged(text) => {
-                return self.reduce3_quick_connect_address_changed_113(text);
-            }
-            Message::QuickConnectAddressSubmit => {
-                return self.reduce3_quick_connect_address_submit_114();
+            // ---- Recent connections ---------------------------------------
+            Message::RecentPicked(key) => return self.pick_recent(&key),
+            Message::RecentRetrySave(key) => return self.reduce3_recent_retry_save_109(key),
+            Message::RecentForget(key) => return self.reduce3_recent_forget_110(key),
+            Message::RecentsClear => return self.reduce3_recents_clear_111(),
+            Message::FormRecentsOpen(open) => {
+                if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                    new.recents = open;
+                }
+                return operate(if open {
+                    enzui_iced_widgets::popover::focus_operation(crate::connect_view::recents_id())
+                } else {
+                    enzui_iced_core::focus::focus_and_reveal_id(
+                        crate::connect_view::recents_button_id(),
+                    )
+                });
             }
 
             // ---- the saved-connection row context menu ----------------------

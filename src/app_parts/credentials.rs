@@ -179,21 +179,7 @@ impl App {
             self.delete_without_credentials_warning = acknowledged_unavailable;
             return Task::none();
         }
-        self.profile_ops.remove(&id);
-        // A deleted profile has no policy, no schedule and no recency to
-        // publish; retiring them here is what makes a deadline armed before
-        // the deletion inert.
-        self.reconnect.cancel(id);
-        self.recency_debt.retain(|debt| debt.profile_id != id);
-        self.profiles.retain(|profile| profile.id != id);
-        self.session_passwords.remove(&id);
-        self.sessions.retain(|session| session.profile_id != id);
-        // Close the channel too, or an authenticated connection would outlive any
-        // surface that could end it.
-        self.retire_session_surface(id);
-        if self.selected_profile == Some(id) {
-            self.selected_profile = self.profiles.first().map(|profile| profile.id);
-        }
+        self.forget_profile(id);
         if self.form.as_ref().and_then(|form| form.editing) == Some(id) {
             return self.close_form_for_host();
         }

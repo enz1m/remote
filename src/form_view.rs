@@ -37,7 +37,9 @@ use iced::{Element, Length};
 
 use crate::form::{ConnectionForm, RuleDraft};
 
-fn compact_row<'a>(label: impl Into<std::borrow::Cow<'a, str>>) -> EnzPreferencesRow<'a, Message> {
+pub(crate) fn compact_row<'a>(
+    label: impl Into<std::borrow::Cow<'a, str>>,
+) -> EnzPreferencesRow<'a, Message> {
     let mut tokens = PreferencesRowTokens::default();
     tokens.row_height = enzui_iced_theme::text_defaults::sizing().control_height;
     tokens.row_height_with_subtitle = tokens.row_height + tokens.subtitle_size + 4.0;
@@ -115,7 +117,7 @@ pub fn dialog_width(window_width: f32) -> f32 {
     } else {
         ASSUMED_WINDOW.0
     };
-    (w - 32.0).clamp(240.0, 460.0)
+    (w - 32.0).clamp(240.0, enzui_iced_theme::text_scale::ui_px(460.0))
 }
 
 /// The maximum height for the dialog stack (title, scrolling body and action row),
@@ -151,17 +153,28 @@ pub fn present<'a>(app: &'a App, background: Element<'a, Message>) -> Element<'a
     };
     let enz = &app.enz_theme;
 
-    let title = enz_window_title(form.title())
-        .subtitle(if form.editing.is_some() {
-            "Saved connection"
-        } else {
-            "Add a saved connection"
-        })
-        .subtitle_tone(TextTone::Muted)
-        .centered(false)
-        .into_element();
+    let label = match form.new {
+        Some(_) => crate::l10n::text("remote-connect-title"),
+        None => "Edit Connection".to_owned(),
+    };
+    let title = enz_window_title(label.clone());
+    let (title, body, actions) = match &form.new {
+        Some(new) => (
+            title,
+            crate::connect_view::body(app, form, new),
+            crate::connect_view::actions(app, form, new),
+        ),
+        None => (
+            title
+                .subtitle("Saved connection")
+                .subtitle_tone(TextTone::Muted),
+            body_column(app, form),
+            action_row(app, form),
+        ),
+    };
+    let title = title.centered(false).into_element();
 
-    let body: Element<'a, Message> = enz_scroll_view(body_column(app, form))
+    let body: Element<'a, Message> = enz_scroll_view(body)
         .axis(Axis::Vertical)
         .height(Length::Shrink)
         .width(Length::Fill)
@@ -170,7 +183,7 @@ pub fn present<'a>(app: &'a App, background: Element<'a, Message>) -> Element<'a
     let stack = CappedDialogBody::new(
         vec![title],
         body,
-        vec![action_row(app, form)],
+        vec![actions],
         enz.spacing.md(),
         dialog_max_height(enz, app.window_height),
     );
@@ -187,7 +200,7 @@ pub fn present<'a>(app: &'a App, background: Element<'a, Message>) -> Element<'a
                 .as_ref()
                 .expect("open connection form has no focus lifecycle"),
         )
-        .label(form.title())
+        .label(label)
         .into_element()
 }
 
@@ -205,9 +218,7 @@ fn action_row<'a>(app: &'a App, form: &ConnectionForm) -> Element<'a, Message> {
         .id(cancel_button_id())
         .into_element();
     let save = enz_button(
-        if form.connect_on_save {
-            "Connect"
-        } else if app.form_disconnects_session(form) {
+        if app.form_disconnects_session(form) {
             "Save & disconnect"
         } else {
             "Save"
@@ -234,25 +245,42 @@ fn action_row<'a>(app: &'a App, form: &ConnectionForm) -> Element<'a, Message> {
         .spacing_scale(enz.spacing)
         .sizing_scale(enz.sizing);
 
-    // Delete only exists for a profile that exists. On the add form there is
-    // nothing to delete, and a disabled Delete would advertise an action that
-    // can never apply here.
-    if form.editing.is_some() {
-        row = row.start(
-            enz_button(crate::l10n::text("remote-delete"), Message::FormDelete)
-                .kind(ButtonKind::Destructive)
-                .size(ButtonSize::Md)
-                .id(delete_button_id())
-                .into_element(),
-        );
-    }
-
+    row = row.start(
+        enz_button(crate::l10n::text("remote-delete"), Message::FormDelete)
+            .kind(ButtonKind::Destructive)
+            .size(ButtonSize::Md)
+            .id(delete_button_id())
+            .into_element(),
+    );
     row.into_element()
 }
 
 /// The scrolling body: the Connection group, the Credentials group, and the
 /// optional connection settings.
 fn body_column<'a>(app: &'a App, form: &'a ConnectionForm) -> Element<'a, Message> {
+    let enz = &app.enz_theme;
+    let mut groups = vec![
+        connection_group(
+            enz,
+            form,
+            app.backends.choices(),
+            app.backends.available(form.protocol),
+        ),
+        credentials_group(enz, form),
+    ];
+    groups.extend(optional_sections(app, form));
+    enz_vstack(groups)
+        .gap(SpaceToken::Sm)
+        .cross(CrossAlign::Stretch)
+        .spacing_scale(enz.spacing)
+        .into_element()
+}
+
+/// The collapsed sections that suit the draft's connection type.
+pub(crate) fn optional_sections<'a>(
+    app: &'a App,
+    form: &'a ConnectionForm,
+) -> Vec<Element<'a, Message>> {
     let enz = &app.enz_theme;
     use crate::form::FormSection as S;
     let section = |key, title, content| {
@@ -272,13 +300,6 @@ fn body_column<'a>(app: &'a App, form: &'a ConnectionForm) -> Element<'a, Messag
         .into_element()
     };
     let mut sections = vec![
-        connection_group(
-            enz,
-            form,
-            app.backends.choices(),
-            app.backends.available(form.protocol),
-        ),
-        credentials_group(enz, form),
         section(
             S::Organization,
             "Organization",
@@ -330,12 +351,7 @@ fn body_column<'a>(app: &'a App, form: &'a ConnectionForm) -> Element<'a, Messag
     ) {
         sections.push(section(S::Display, "Display", display_group(enz, form)));
     }
-
-    enz_vstack(sections)
-        .gap(SpaceToken::Sm)
-        .cross(CrossAlign::Stretch)
-        .spacing_scale(enz.spacing)
-        .into_element()
+    sections
 }
 
 /// Name / host / port / protocol.
@@ -351,14 +367,7 @@ fn connection_group<'a>(
     choices: &'a [Protocol],
     available: bool,
 ) -> Element<'a, Message> {
-    // "Optional" holds because every path that can produce a nameless connection
-    // derives a name from the host first. The auto-derive rule lives in the wrapping
-    // subtitle because the fixed inline slot clips a long placeholder at 375px.
-    let name = compact_row(crate::l10n::text("remote-name"))
-        .subtitle(NAME_SUBTITLE)
-        .subtitle_wrap(true)
-        .entry(&form.name, NAME_PLACEHOLDER, Message::FormNameChanged)
-        .into_element();
+    let name = name_row(form);
 
     let host = compact_row(crate::l10n::text("remote-host"))
         .entry(
@@ -427,6 +436,17 @@ fn connection_group<'a>(
     enz_preferences_group(content)
         .title(&crate::l10n::text("remote-connection"))
         .spacing_scale(enz.spacing)
+        .into_element()
+}
+
+/// "Optional" holds because a nameless connection takes its name from the host.
+/// The rule lives in the wrapping subtitle because the fixed inline slot clips a
+/// long placeholder in a narrow window.
+pub(crate) fn name_row(form: &ConnectionForm) -> Element<'_, Message> {
+    compact_row(crate::l10n::text("remote-name"))
+        .subtitle(NAME_SUBTITLE)
+        .subtitle_wrap(true)
+        .entry(&form.name, NAME_PLACEHOLDER, Message::FormNameChanged)
         .into_element()
 }
 
@@ -533,6 +553,22 @@ fn credentials_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a
     } else {
         vec![username, password]
     };
+    rows.extend(protocol_rows(form));
+    let content = enz_vstack(rows)
+        .gap(SpaceToken::Xs)
+        .cross(CrossAlign::Stretch)
+        .spacing_scale(enz.spacing)
+        .into_element();
+
+    enz_preferences_group(content)
+        .title(&crate::l10n::text("remote-credentials"))
+        .spacing_scale(enz.spacing)
+        .into_element()
+}
+
+/// The identity settings only one connection type has.
+pub(crate) fn protocol_rows(form: &ConnectionForm) -> Vec<Element<'_, Message>> {
+    let mut rows = Vec::new();
     if form.protocol == Protocol::RustDesk {
         rows.push(
             compact_row("Connect by RustDesk ID")
@@ -618,16 +654,7 @@ fn credentials_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a
                 .into_element(),
         );
     }
-    let content = enz_vstack(rows)
-        .gap(SpaceToken::Xs)
-        .cross(CrossAlign::Stretch)
-        .spacing_scale(enz.spacing)
-        .into_element();
-
-    enz_preferences_group(content)
-        .title(&crate::l10n::text("remote-credentials"))
-        .spacing_scale(enz.spacing)
-        .into_element()
+    rows
 }
 
 /// Jump-host routing and the selected transport’s authentication policy.
@@ -923,7 +950,7 @@ fn options_group<'a>(enz: &EnzTheme, form: &'a ConnectionForm) -> Element<'a, Me
             rows.push(fingerprint.into_element());
         }
     }
-    if form.plaintext_ack_offered() {
+    if form.new.is_none() && form.plaintext_ack_offered() {
         rows.push(
             compact_row(format!(
                 "Allow unencrypted {} to this host",

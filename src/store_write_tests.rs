@@ -79,6 +79,7 @@ pub(super) fn run_task(app: &mut App, task: Task<Message>) {
 
 fn save_one(app: &mut App, name: &str, host: &str) -> uuid::Uuid {
     let _ = app.update(Message::FormOpenAdd);
+    let _ = app.update(Message::FormProtocolPicked(Protocol::Vnc));
     let _ = app.update(Message::FormNameChanged(name.into()));
     let _ = app.update(Message::FormHostChanged(host.into()));
     let _ = app.update(Message::FormSave);
@@ -107,6 +108,7 @@ fn a_refused_save_keeps_the_draft_and_leaves_no_phantom_row() {
     refuse_writes(&db_path);
 
     let _ = app.update(Message::FormOpenAdd);
+    let _ = app.update(Message::FormProtocolPicked(Protocol::Vnc));
     let _ = app.update(Message::FormNameChanged("Prod Laptop".into()));
     let _ = app.update(Message::FormHostChanged("10.0.0.9".into()));
     let _ = app.update(Message::FormSave);

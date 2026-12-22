@@ -113,8 +113,7 @@ fn overlays<'a>(app: &'a App, shell: Element<'a, Message>) -> Element<'a, Messag
     }
     let with_menu = host.into_element();
 
-    let with_quick = crate::quick_connect_view::present(app, with_menu);
-    let with_form = crate::form_view::present(app, with_quick);
+    let with_form = crate::form_view::present(app, with_menu);
     // Presented last so it stacks above the connection form, whose Delete button
     // opens it.
     let with_confirm = delete_confirm(app, with_form);

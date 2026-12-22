@@ -592,7 +592,7 @@ fn failure_controls<'a>(
 /// sentence. Projects the imported host through the Remote-local display helper
 /// so a crafted host cannot spoof or inflate the session surface; the stored
 /// `host`/`port` are untouched, and the default-port elision matches the
-/// sidebar subtitle and `ConnectionProfile::host_display`.
+/// sidebar subtitle.
 fn bounded_host(p: &ConnectionProfile) -> String {
     crate::display::bound_host_display(&p.host, p.port, p.protocol.default_port())
 }

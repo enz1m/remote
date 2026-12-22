@@ -47,6 +47,7 @@ fn begin_save_with_password(
     secret: &str,
 ) -> (uuid::Uuid, Task<Message>) {
     let _ = app.update(Message::FormOpenAdd);
+    let _ = app.update(Message::FormProtocolPicked(Protocol::Vnc));
     let _ = app.update(Message::FormNameChanged(name.into()));
     let _ = app.update(Message::FormHostChanged("10.0.0.2".into()));
     let _ = app.update(Message::FormPasswordChanged(secret.into()));

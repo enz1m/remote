@@ -183,7 +183,6 @@ impl App {
             || !self.dialogs.is_empty()
             || self.transfer_picker.is_pending()
             || self.form.is_some()
-            || self.quick_connect_open
             || self.pending_delete_profile.is_some()
     }
 

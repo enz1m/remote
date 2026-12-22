@@ -200,24 +200,6 @@ impl App {
             )
         };
 
-        // Capture-only `quick`, `quick-invalid` (refused URI, inline error) and
-        // `quick-valid` open Quick Connect, setting the field `QuickConnectOpen` writes.
-        let initial_quick_connect = matches!(
-            start_view().as_deref(),
-            Some("quick") | Some("quick-invalid") | Some("quick-valid")
-        );
-
-        let (initial_qc_address, initial_qc_error) = match start_view().as_deref() {
-            Some("quick-invalid") => (
-                "http://box.example.com".to_string(),
-                Some(crate::quick_connect::AddressParseError::UnsupportedScheme(
-                    "http".to_string(),
-                )),
-            ),
-            Some("quick-valid") => ("vnc://alice@build-box.internal:5901".to_string(), None),
-            _ => (String::new(), None),
-        };
-
         // Capture-only: seeds the Remmina import result banner without a file chooser.
         let initial_transfer_result = match start_view().as_deref() {
             Some("import-remmina-result") => Some(TransferResult::ImportedWithWarnings {
@@ -321,10 +303,7 @@ impl App {
             keystroke_menu: MenuState::closed(),
             keystroke_model: keystroke_menu_model(KeystrokePage::Root),
             keystroke_page: KeystrokePage::Root,
-            quick_connect_open: initial_quick_connect,
-            quick_connect_focus: None,
-            quick_connect_address: initial_qc_address,
-            quick_connect_address_error: initial_qc_error,
+            temporary_profiles: Default::default(),
             // Recency includes only connections observed completing.
             recents,
             unsaved_recents: Vec::new(),
