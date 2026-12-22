@@ -209,16 +209,6 @@ impl App {
         let Some(form) = form.settled() else {
             return Task::none();
         };
-        if connect
-            && form.new.is_some()
-            && form.protocol == crate::Protocol::Rdp
-            && form.username.trim().is_empty()
-        {
-            if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
-                new.username_missing = true;
-            }
-            return Task::none();
-        }
         let form = &form;
 
         let reset_connection = self.form_disconnects_session(form);

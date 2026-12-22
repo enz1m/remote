@@ -123,6 +123,9 @@ impl App {
     pub(crate) fn reduce2_form_username_changed_55(&mut self, v: String) -> Task<Message> {
         if let Some(f) = self.form.as_mut() {
             f.username = v;
+            if let Some(new) = f.new.as_mut() {
+                new.username_missing = false;
+            }
         }
 
         Task::none()

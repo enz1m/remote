@@ -168,6 +168,32 @@ fn a_connection_that_is_not_kept_reaches_no_store_and_ends_with_its_session() {
     assert!(app.session_passwords.is_empty() && app.temporary_profiles.is_empty());
 }
 
+#[test]
+fn connecting_without_a_needed_user_name_asks_for_it_whether_or_not_it_is_saved() {
+    for keep in [true, false] {
+        let (mut app, _) = App::boot_with_db(Some(":memory:"));
+        app.backends.register(Arc::new(RecordingBackend::new()));
+        let asks = |app: &App| {
+            let form = app.form.as_ref().expect("the window stays open");
+            form.new.as_ref().unwrap().username_missing
+        };
+        let _ = app.update(Message::FormOpenAdd);
+        let _ = app.update(Message::FormHostChanged("127.0.0.1:1".into()));
+        let _ = app.update(Message::FormProtocolPicked(Protocol::Rdp));
+        let _ = app.update(Message::FormKeepChanged(keep));
+        assert!(!asks(&app));
+        let _ = app.update(Message::FormConnect);
+        assert!(asks(&app) && app.dispatched_connects.is_empty());
+
+        let _ = app.update(Message::FormUsernameChanged("a".into()));
+        let _ = app.update(Message::FormUsernameChanged(String::new()));
+        assert!(
+            !asks(&app),
+            "editing the field is not an attempt to connect"
+        );
+    }
+}
+
 type Dialled = (
     Option<String>,
     Result<(Vec<SessionEvent>, Option<crate::protocol::SessionStream>), ProtocolError>,

@@ -20,12 +20,20 @@ impl App {
         if !form.type_known() {
             return self.find_connection_type(true);
         }
-        if new.save {
-            return self.save_form(true);
-        }
+        let save = new.save;
+        // The address can carry the user name, so look at the settled form.
         let Some(draft) = form.settled() else {
             return Task::none();
         };
+        if draft.protocol == crate::Protocol::Rdp && draft.username.trim().is_empty() {
+            if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                new.username_missing = true;
+            }
+            return Task::none();
+        }
+        if save {
+            return self.save_form(true);
+        }
         let mut profile = ConnectionProfile::new("", draft.protocol, "");
         if !draft.apply_to(&mut profile) {
             return Task::none();

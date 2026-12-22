@@ -229,7 +229,6 @@ fn username(form: &ConnectionForm, known: bool) -> Element<'_, Message> {
         };
     let missing = known
         && form.protocol == Protocol::Rdp
-        && form.username.trim().is_empty()
         && form.new.as_ref().is_some_and(|new| new.username_missing);
     let label = text(match form.protocol {
         Protocol::RustDesk if known => "remote-rustdesk-peer-id",
