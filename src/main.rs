@@ -880,15 +880,15 @@ fn main() -> iced::Result {
         .title("Remote")
         .theme(App::theme)
         .subscription(App::subscription)
-        // Held so `App::drive_close_debt` destroys the window only once no
-        // connection is still running; teardown in `Drop` would run after the
-        // surface is gone.
-        .exit_on_close_request(false)
         // Derived from the layout, so it cannot drift from the `.layout(..)` the view
         // renders.
         .window(with_desktop_identity(enz_window_settings(
             ShellLayout::TitlebarSidebarContent,
-        ))),
+        )))
+        // Held so `App::drive_close_debt` destroys the window only once no
+        // connection is still running; teardown in `Drop` would run after the
+        // surface is gone.
+        .exit_on_close_request(false),
         enzui_iced_widgets::app_setup::AppServices::default()
             .traversal(enzui_iced_widgets::app_setup::TraversalBinding::Disabled)
             .accessibility_actions(false)
