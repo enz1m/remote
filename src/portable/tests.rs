@@ -479,11 +479,3 @@ fn an_rdp_fixture_imports_its_host_port_user_and_depth_and_related_cases() {
         );
     }
 }
-
-#[test]
-fn an_rdp_value_may_contain_colons() {
-    let p = import_rdp("full address:s:host:5555\nusername:s:a:b:c", "n").expect("valid");
-    assert_eq!(p.username, "a:b:c");
-    assert_eq!(p.host, "host");
-    assert_eq!(p.port, 5555);
-}

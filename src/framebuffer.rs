@@ -29,8 +29,9 @@ use crate::session::ScalingMode;
 ///
 /// Far below [`DecodeLimits::DEFAULT`], because framebuffer dimensions are chosen
 /// by the remote and the retention bound multiplies whatever is admitted.
-/// 8 Mpx / 32 MiB covers a 3840×2160 desktop with a little headroom; see
-/// `MAX_RETAINED_BYTES` for the per-session worst case.
+/// 8 Mpx / 32 MiB covers a 3840×2160 desktop with a little headroom.
+/// A session retains at most two such frames, 64 MiB, while one replaces the
+/// other.
 pub const REMOTE_FRAME_LIMITS: DecodeLimits = DecodeLimits {
     max_encoded_bytes: 32 * 1024 * 1024,
     max_width: 8192,
@@ -208,7 +209,3 @@ pub fn remote_pixel(
 
 #[cfg(test)]
 mod tests;
-
-/// CPU admission-sink bound during replacement, excluding the native GPU presenter.
-#[cfg(test)]
-pub const MAX_RETAINED_BYTES: usize = 2 * 32 * 1024 * 1024;

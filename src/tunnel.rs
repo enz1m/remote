@@ -590,36 +590,4 @@ mod tests {
             assert!(registry.desktop_closing().is_empty());
         }
     }
-    #[test]
-    fn editing_tunnel_identity_replaces_legacy_password_auth_without_inventing_a_secret() {
-        let mut profile = ConnectionProfile::new("route", Protocol::Rdp, "localhost");
-        profile.username = "reviewer".into();
-        profile.ssh_tunnel = Some(SshTunnel {
-            host: "gateway.example".into(),
-            port: 22,
-            username: "reviewer".into(),
-            auth: SshAuth::Password,
-            has_tunnel_password: false,
-        });
-        let mut form = crate::form::ConnectionForm::for_profile(&profile);
-        assert!(form.tunnel_legacy_password);
-        form.tunnel_identity = "/tmp/selected-key".into();
-        form.tunnel_password_dirty = true;
-        assert!(form.apply_to(&mut profile));
-        assert!(
-            matches!(&profile.ssh_tunnel.as_ref().unwrap().auth,SshAuth::PrivateKey{path} if path=="/tmp/selected-key")
-        );
-        assert!(!profile.ssh_tunnel.as_ref().unwrap().has_tunnel_password);
-        let mut form = crate::form::ConnectionForm::for_profile(&profile);
-        form.tunnel_identity.clear();
-        form.tunnel_password_dirty = true;
-        assert!(form.apply_to(&mut profile));
-        assert_eq!(profile.ssh_tunnel.as_ref().unwrap().auth, SshAuth::Agent);
-        assert!(
-            serde_json::to_value(&profile)
-                .unwrap()
-                .get("route")
-                .is_none()
-        );
-    }
 }

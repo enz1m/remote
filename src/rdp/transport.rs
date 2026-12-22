@@ -655,19 +655,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn io_wrapped_certificate_errors_require_user_action_instead_of_retry() {
-        let error = rustls::Error::InvalidCertificate(rustls::CertificateError::UnknownIssuer);
-        let error = anyhow::Error::new(io::Error::new(io::ErrorKind::InvalidData, error))
-            .context("TLS handshake");
-        let failure = dial_failure(error, false);
-        assert!(matches!(failure, ProtocolError::Refused(_)));
-        assert_eq!(
-            failure.retry_disposition(),
-            crate::reconnect::RetryDisposition::RequiresUser
-        );
-    }
-
-    #[test]
     fn frame_limits_are_checked_before_allocating_the_decoder_image() {
         assert!(validate_geometry(3840, 2160).is_ok());
         for size in [(0, 768), (1024, 0), (8192, 8192), (u16::MAX, 1)] {

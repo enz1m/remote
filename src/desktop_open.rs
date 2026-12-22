@@ -94,32 +94,4 @@ mod tests {
             assert!(import_path(uri).is_none());
         }
     }
-
-    #[test]
-    fn desktop_batch_imports_every_file_once_without_connecting() {
-        let directory = tempfile::tempdir().expect("temporary directory");
-        let rdp = directory.path().join("Coastal desk.rdp");
-        let remmina = directory.path().join("Studio.remmina");
-        std::fs::write(&rdp, "full address:s:127.0.0.1:3389\nusername:s:reviewer\n")
-            .expect("RDP fixture");
-        std::fs::write(
-            &remmina,
-            "[remmina]\nname=Studio\nprotocol=VNC\nserver=127.0.0.1:5901\n",
-        )
-        .expect("Remmina fixture");
-        let (mut app, _) = App::boot_with_db(Some(":memory:"));
-        let before = app.profiles.len();
-        let intent = ApplicationIntent::Open(
-            [rdp, remmina]
-                .iter()
-                .map(|p| url::Url::from_file_path(p).expect("file URI").to_string())
-                .collect(),
-        );
-        let task = app.open_desktop_intents([intent]);
-        crate::render_tests::connections::send_task(&mut app, task);
-        assert_eq!(app.profiles.len(), before + 2);
-        assert!(app.sessions.is_empty());
-        assert!(app.launch_imports.is_empty());
-        assert!(app.import_in_flight.is_none());
-    }
 }

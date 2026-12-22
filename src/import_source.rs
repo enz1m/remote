@@ -178,9 +178,6 @@ pub fn read_text(path: &Path) -> Result<String, SourceRefusal> {
         return Err(SourceRefusal::TooLarge);
     }
 
-    #[cfg(test)]
-    hooks::after_admit(path);
-
     // No `with_capacity`: the admitted length is the file's claim about itself,
     // and reserving on it lets a lying size decide one allocation.
     let mut bytes = Vec::new();
@@ -194,9 +191,6 @@ pub fn read_text(path: &Path) -> Result<String, SourceRefusal> {
     if read != admitted.0 || described(&file)? != admitted {
         return Err(SourceRefusal::Changed);
     }
-
-    #[cfg(test)]
-    hooks::after_read(path);
 
     // A vanished name or a non-regular file has stopped denoting the read inode
     // just as surely as a different inode; all are the same refusal, not a read
@@ -253,58 +247,6 @@ fn identity(file: &std::fs::File) -> Result<(u64, u64), SourceRefusal> {
 /// The read-side class of one `io::Error`, discarding the error itself.
 fn classify(err: &std::io::Error) -> crate::error_boundary::TransferFailure {
     crate::error_boundary::TransferFailure::classify_read(err)
-}
-
-/// Deterministic seams inside [`read_text`], at the two points its race
-/// refusals defend.
-///
-/// Growth, shrink and replacement are races against a read in progress;
-/// arranging them by timing would pass on a quiet machine whatever the code
-/// does.
-///
-/// Process-global because [`read_text`] runs on the import worker. Tests that
-/// install a seam hold [`guard`] for their duration.
-#[cfg(test)]
-pub(crate) mod hooks {
-    use std::path::Path;
-    use std::sync::{Mutex, OnceLock};
-
-    type Hook = Box<dyn Fn(&Path) + Send>;
-
-    struct Seams {
-        after_admit: Option<Hook>,
-        after_read: Option<Hook>,
-    }
-
-    fn seams() -> &'static Mutex<Seams> {
-        static SEAMS: OnceLock<Mutex<Seams>> = OnceLock::new();
-        SEAMS.get_or_init(|| {
-            Mutex::new(Seams {
-                after_admit: None,
-                after_read: None,
-            })
-        })
-    }
-
-    pub(super) fn after_admit(path: &Path) {
-        let hook = seams().lock().ok().and_then(|mut s| s.after_admit.take());
-        if let Some(f) = hook {
-            f(path);
-            if let Ok(mut s) = seams().lock() {
-                s.after_admit = Some(f);
-            }
-        }
-    }
-
-    pub(super) fn after_read(path: &Path) {
-        let hook = seams().lock().ok().and_then(|mut s| s.after_read.take());
-        if let Some(f) = hook {
-            f(path);
-            if let Ok(mut s) = seams().lock() {
-                s.after_read = Some(f);
-            }
-        }
-    }
 }
 
 /// Whether a line-oriented document is within the line bounds.

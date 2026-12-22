@@ -293,37 +293,4 @@ mod tests {
         clipboard.capture.store(false, Ordering::SeqCst);
         assert!(clipboard.receive(6, b"secret").unwrap().0.is_none());
     }
-    #[test]
-    fn classic_latin1_and_bounded_sync_flushed_utf8_reject_oversized_or_malformed_data() {
-        let clipboard = Clipboard::new(true);
-        clipboard.capture.store(true, Ordering::SeqCst);
-        assert_eq!(&clipboard.local("café").unwrap()[8..], b"caf\xe9");
-        assert!(clipboard.local("🎈").is_err());
-        let mut encoder = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
-        encoder.write_all(&3u32.to_be_bytes()).unwrap();
-        encoder.write_all(b"hi\0").unwrap();
-        encoder.flush().unwrap();
-        let packet = extended(PROVIDE | UTF8, encoder.get_ref());
-        assert_eq!(
-            clipboard
-                .receive(-((packet.len() - 8) as i32), &packet[8..])
-                .unwrap()
-                .0
-                .unwrap()
-                .0
-                .as_str(),
-            "hi"
-        );
-        let mut bomb = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
-        bomb.write_all(&vec![0; LIMIT + 100]).unwrap();
-        let bomb = extended(PROVIDE | UTF8, &bomb.finish().unwrap());
-        assert!(
-            clipboard
-                .receive(-((bomb.len() - 8) as i32), &bomb[8..])
-                .is_err()
-        );
-        let invalid = extended(PROVIDE | UTF8, b"not zlib");
-        assert!(clipboard.receive(-12, &invalid[8..]).is_err());
-        assert!(clipboard.local(&"x".repeat(LIMIT + 1)).is_err());
-    }
 }

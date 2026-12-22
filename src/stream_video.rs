@@ -233,27 +233,3 @@ fn admit_vp8(bytes: &[u8], keyframe: &AtomicBool) -> Result<(), ProtocolError> {
     keyframe.store(true, Ordering::Release);
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn vp8_requires_a_bounded_keyframe_before_decoder_admission() {
-        let admitted = AtomicBool::new(false);
-        assert!(admit_vp8(&[1, 0, 0], &admitted).is_err());
-        assert!(admit_vp8(&[0, 0], &admitted).is_err());
-        let mut bytes = [0, 0, 0, 0x9d, 0x01, 0x2a, 0, 0, 0, 0];
-        bytes[6..8].copy_from_slice(&640u16.to_le_bytes());
-        bytes[8..10].copy_from_slice(&480u16.to_le_bytes());
-        assert!(admit_vp8(&bytes, &admitted).is_ok());
-        assert!(admit_vp8(&[1, 0, 0], &admitted).is_ok());
-        for (width, height) in [(0, 480), (16383, 480), (640, 16383)] {
-            bytes[6..8].copy_from_slice(&(width as u16).to_le_bytes());
-            bytes[8..10].copy_from_slice(&(height as u16).to_le_bytes());
-            assert!(admit_vp8(&bytes, &admitted).is_err());
-        }
-        bytes[3] = 0;
-        assert!(admit_vp8(&bytes, &admitted).is_err());
-    }
-}

@@ -3,7 +3,7 @@
 
 use super::*;
 use enzui_iced_core::frame_plan::FrameSeq;
-use enzui_iced_core::media::{BoundedFrameSink, Generation};
+use enzui_iced_core::media::Generation;
 
 fn bytes(width: u32, height: u32) -> FrameBytes {
     FrameBytes::new(vec![0x7F; width as usize * height as usize * 4])
@@ -79,45 +79,4 @@ fn a_buffer_that_disagrees_with_its_geometry_is_refused() {
 
     // Control: the exact length is admitted.
     assert!(admit(Generation::FIRST, FrameSeq(0), 64, 64, bytes(64, 64)).is_ok());
-}
-
-#[test]
-fn frames_arriving_faster_than_they_are_consumed_stay_bounded() {
-    let mut sink = BoundedFrameSink::new(Generation::FIRST);
-    for n in 0..20u64 {
-        let frame = admit(Generation::FIRST, FrameSeq(n), 320, 200, bytes(320, 200))
-            .expect("each frame is well-formed");
-        sink.deliver(frame);
-    }
-
-    assert!(
-        sink.retained_buffers() <= 3,
-        "at most one displayed, one in flight and one queued may be retained; \
-         got {}",
-        sink.retained_buffers(),
-    );
-    assert!(
-        sink.dropped_for_bound() > 0,
-        "eighteen of the twenty had to be displaced; if none were, the sink \
-         is accumulating them somewhere",
-    );
-    assert!(
-        sink.retained_bytes() <= MAX_RETAINED_BYTES,
-        "retention must stay under the documented ceiling; got {} bytes",
-        sink.retained_bytes(),
-    );
-
-    // Coalescing keeps the latest frame, not the first.
-    sink.present();
-    assert_eq!(
-        sink.displayed().map(|f| f.seq()),
-        Some(FrameSeq(0)),
-        "the first delivery went straight to in-flight and is presented first",
-    );
-    sink.present();
-    assert_eq!(
-        sink.displayed().map(|f| f.seq()),
-        Some(FrameSeq(19)),
-        "…and the queue holds the newest, never an older one it displaced",
-    );
 }

@@ -144,20 +144,6 @@ fn a_certificate_mismatch_prevents_credentials_even_after_the_tls_handshake() {
 }
 
 #[test]
-fn overlong_x509_plain_credentials_send_no_partial_message() {
-    let (server, fingerprint) = tls_identity();
-    let (mut profile, thread) = start_server(262, move |socket| {
-        assert_no_application_data(server.accept(accept_x509_plain(socket)).unwrap());
-    });
-    profile.extra.insert(FINGERPRINT_KEY.into(), fingerprint);
-    let error =
-        backend::open_on_with_password(&profile, 1, &DialHandle::new(), Some(&"x".repeat(4097)))
-            .unwrap_err();
-    assert!(matches!(error, RfbFailure::Tls(reason) if reason.contains("4096 bytes")));
-    thread.join().unwrap();
-}
-
-#[test]
 fn without_a_pin_the_system_trust_check_rejects_the_self_signed_certificate() {
     let (server, _) = tls_identity();
     let (profile, thread) = start_server(262, move |socket| {

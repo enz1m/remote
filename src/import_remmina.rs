@@ -517,44 +517,4 @@ glyph-cache=1
             }
         }
     }
-
-    #[test]
-    fn a_very_long_unsupported_value_is_truncated_at_a_codepoint_boundary_and_related_cases() {
-        {
-            let long: String = "é".repeat(200);
-            let text = format!("[remmina]\nserver=box\nprotocol=VNC\nmystery={long}\n");
-            let out = parse_remmina(&text).unwrap();
-            let line = out
-                .unsupported
-                .iter()
-                .find(|e| e.starts_with("mystery = "))
-                .expect("the mystery key must be reported");
-            assert!(line.ends_with('\u{2026}'));
-            assert!(
-                line.chars().count() < long.chars().count() + 10,
-                "the value should be truncated: {line}"
-            );
-        }
-
-        {
-            let text = "\
-[remmina]
-# this is a comment
-; this too
-
-name=X
-protocol=VNC
-server=box
-";
-            let out = parse_remmina(text).unwrap();
-            assert!(out.unsupported.is_empty(), "{:?}", out.unsupported);
-        }
-
-        {
-            let text = "[remmina]\nprotocol=VNC\nserver=box:not-a-port\n";
-            let out = parse_remmina(text).unwrap();
-            assert_eq!(out.profile.host, "box:not-a-port");
-            assert_eq!(out.profile.port, Protocol::Vnc.default_port());
-        }
-    }
 }

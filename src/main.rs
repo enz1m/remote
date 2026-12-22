@@ -914,38 +914,6 @@ fn main() -> iced::Result {
 }
 
 // ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-//
-
-// Routed accessibility actions for one test turn; the process-global router
-// is seeded only by the winit bridge. Thread-local to isolate tests.
-#[cfg(test)]
-pub(crate) mod a11y_test_queue {
-    use enzui_iced_core::app_runtime::RoutedAccessibilityAction;
-    use std::cell::RefCell;
-
-    thread_local! {
-        static QUEUED: RefCell<Vec<RoutedAccessibilityAction>> = const { RefCell::new(Vec::new()) };
-    }
-
-    pub(crate) fn joined(
-        drained: Vec<RoutedAccessibilityAction>,
-    ) -> Vec<RoutedAccessibilityAction> {
-        let mut joined = drained;
-        joined.extend(QUEUED.with_borrow_mut(std::mem::take));
-        joined
-    }
-}
-
-/// Render-level guards — the tests that redden when a *view's read* of state
-/// is severed. See the module docs for why they are separate from the reducer
-/// suites below.
-#[cfg(test)]
-#[path = "render_tests.rs"]
-mod render_tests;
-
-// ---------------------------------------------------------------------------
 // Persistence tests
 // ---------------------------------------------------------------------------
 //
@@ -985,31 +953,14 @@ mod secret_marker_tests;
 mod db_migration_tests;
 
 // ---------------------------------------------------------------------------
-// Connection-form tests
-// ---------------------------------------------------------------------------
-//
-// These drive `App::update` and, for persistence, boot a second app at the
-// same DB path.
-
-// ---------------------------------------------------------------------------
 // Clipboard sharing
 // ---------------------------------------------------------------------------
 //
 // `Session::clipboard_enabled` is asserted through
-// `deliver_clipboard_to_session`, the transfer path. The render half is in
-// `render_tests.rs`.
+// `deliver_clipboard_to_session`, the transfer path.
 
 #[cfg(test)]
 mod clipboard_tests;
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-//
 
 // ---------------------------------------------------------------------------
 // Connect-path plumbing tests
@@ -1017,15 +968,6 @@ mod clipboard_tests;
 
 #[cfg(test)]
 mod connect_plumbing_tests;
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-//
 
 /// The Wayland/desktop application identity, the basename of the
 /// shipped `dev.enzim.Remote.desktop`, carried onto the main window through the

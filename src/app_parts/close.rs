@@ -220,18 +220,8 @@ impl App {
     }
 
     // Dismissal and application must inspect the same accessibility batch.
-    #[cfg(not(test))]
     pub(crate) fn drain_routed_accessibility_actions()
     -> Vec<enzui_iced_core::app_runtime::RoutedAccessibilityAction> {
         enzui_iced_core::app_runtime::drain_accessibility_actions()
-    }
-
-    // Only the winit accessibility bridge can seed the process-global router,
-    // so a reducer test hands its routed actions to the same seam this turn
-    // drains.
-    #[cfg(test)]
-    pub(crate) fn drain_routed_accessibility_actions()
-    -> Vec<enzui_iced_core::app_runtime::RoutedAccessibilityAction> {
-        crate::a11y_test_queue::joined(enzui_iced_core::app_runtime::drain_accessibility_actions())
     }
 }
