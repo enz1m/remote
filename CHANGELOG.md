@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Without connections the sidebar no longer repeats the message and button of the page.
+
 ## 0.1.18
 
 - Choose About Remote from the menu to see the app version, licence, website and source code.
