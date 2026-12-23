@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.19 — 2026-12-23
+
+- Connect to a computer from one window, which also asks for a missing user name.
+- Screenshots and exported connections can be saved in the folder you choose.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
 ## Unreleased
 
 - Without connections the sidebar no longer repeats the message and button of the page.

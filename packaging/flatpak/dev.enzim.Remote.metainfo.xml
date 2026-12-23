@@ -21,6 +21,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.19" date="2026-12-23">
+      <description><p>Connect to a computer from one window, which also asks for a missing user name. Screenshots and exported connections can be saved in the folder you choose. Everything in the app grows with the text size you choose in Settings. Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining. The new texts are available in all supported languages.</p></description>
+    </release>
     <release version="0.1.18" date="2026-12-20"><description><p>Choose About Remote from the menu to see the app version, licence, website and source code.</p></description></release>
     <release version="0.1.17" date="2026-12-20"><description><p>This update includes enzUI support for clearing search fields and more even borders around full-width content.</p></description></release>
     <release version="0.1.16" date="2026-12-16"><description><p>Screen readers can now see and read the app. The app now uses the 26.08 Freedesktop runtime.</p></description></release>

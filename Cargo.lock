@@ -1616,7 +1616,7 @@ dependencies = [
 
 [[package]]
 name = "enzim-remote"
-version = "0.1.18"
+version = "0.1.19"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
