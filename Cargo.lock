@@ -4100,7 +4100,7 @@ dependencies = [
 [[package]]
 name = "moonlight-common"
 version = "0.1.0"
-source = "git+https://github.com/enz1m/enzim-moonlight-common-rust.git?rev=b3f431820d4812853a4f29f861585f63ee0f7751#b3f431820d4812853a4f29f861585f63ee0f7751"
+source = "git+https://github.com/enz1m/enzim-moonlight-common-rust.git?rev=9776813a7918a86de4f9fc838b9e893b94196e38#9776813a7918a86de4f9fc838b9e893b94196e38"
 dependencies = [
  "bitflags 2.13.1",
  "bytes",
@@ -4129,7 +4129,7 @@ dependencies = [
 [[package]]
 name = "moonlight-common-sys"
 version = "0.1.0"
-source = "git+https://github.com/enz1m/enzim-moonlight-common-rust.git?rev=b3f431820d4812853a4f29f861585f63ee0f7751#b3f431820d4812853a4f29f861585f63ee0f7751"
+source = "git+https://github.com/enz1m/enzim-moonlight-common-rust.git?rev=9776813a7918a86de4f9fc838b9e893b94196e38#9776813a7918a86de4f9fc838b9e893b94196e38"
 dependencies = [
  "bindgen",
  "cmake",

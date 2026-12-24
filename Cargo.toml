@@ -61,7 +61,7 @@ flate2 = "1"
 zstd = { version = "0.13", default-features = false }
 gstreamer = { version = "0.25", features = ["v1_20"] }
 gstreamer-app = { version = "0.25", features = ["v1_20"] }
-moonlight-common = { git = "https://github.com/enz1m/enzim-moonlight-common-rust.git", rev = "b3f431820d4812853a4f29f861585f63ee0f7751", default-features = false, features = ["std", "openssl", "stream-c"] }
+moonlight-common = { git = "https://github.com/enz1m/enzim-moonlight-common-rust.git", rev = "9776813a7918a86de4f9fc838b9e893b94196e38", default-features = false, features = ["std", "openssl", "stream-c"] }
 prost = "0.14"
 sodiumoxide = "0.2"
 sha2 = "0.10"

@@ -91,7 +91,7 @@ local sound system. The connection's Audio setting disables audio channels;
 there is no separate microphone control.
 
 Moonlight is pinned to the reviewed [Rust wrapper fork](https://github.com/enz1m/enzim-moonlight-common-rust),
-which uses official Moonlight Common-C sources for streaming. Cargo fetches its
+which builds our [Common-C fork](https://github.com/enz1m/enzim-moonlight-common-c) for streaming. Cargo fetches its
 native submodules automatically. IronRDP uses published component crates,
 including session 0.13.0, with no local patches.
 
