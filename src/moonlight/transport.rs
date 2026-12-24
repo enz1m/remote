@@ -232,6 +232,9 @@ fn drive(
         .map_err(|_| error("Moonlight stream-key generation failed."))?;
     let aes_iv =
         AesIv::new_random(&crypto).map_err(|_| error("Moonlight stream-key generation failed."))?;
+    // Sunshine blocks the next launch for 10 s when one is dropped before both its video and
+    // audio have started, so a cancelled dial still goes on until audio, the later one, arrives.
+    control.settling.store(true, Ordering::SeqCst);
     let mut config = client
         .start_stream(
             app.id,
@@ -264,9 +267,6 @@ fn drive(
             .map_err(|_| error("The Moonlight host address is invalid."))?;
         *uri = parsed.to_string();
     }
-    if control.cancelled.load(Ordering::SeqCst) {
-        return Err(error("Moonlight connection was cancelled."));
-    }
     let (rumble_tx, rumble_rx) = std::sync::mpsc::sync_channel(32);
     let mut gamepads = if !profile.view_only
         && profile
@@ -294,6 +294,7 @@ fn drive(
                 failed: Arc::clone(&failed),
             },
             RemoteAudio {
+                control: Arc::clone(control),
                 enabled: crate::stream_audio::enabled(profile),
                 output: None,
                 packet: Duration::ZERO,
@@ -306,6 +307,7 @@ fn drive(
                 error("The encrypted Moonlight stream could not be established.")
             })
         })?;
+    let settled = Instant::now() + Duration::from_secs(2);
     let mut keyboard = crate::desktop_scancode::KeyboardState::default();
     let mut modifiers = BTreeSet::new();
     let mut size = (width.clamp(200, 3840), height.clamp(200, 2160));
@@ -357,6 +359,12 @@ fn drive(
     })();
     if let Some(gamepads) = gamepads.as_mut() {
         gamepads.release(&stream);
+    }
+    while control.settling.load(Ordering::SeqCst)
+        && !failed.load(Ordering::SeqCst)
+        && Instant::now() < settled
+    {
+        std::thread::sleep(Duration::from_millis(4));
     }
     stream.stop();
     result
@@ -435,6 +443,7 @@ fn supported_formats() -> VideoFormats {
 }
 
 struct RemoteAudio {
+    control: Arc<Control>,
     enabled: bool,
     output: Option<crate::stream_audio::AudioOutput>,
     packet: Duration,
@@ -493,6 +502,7 @@ impl AudioDecoder for RemoteAudio {
             *lock(&self.failure) = Some(error);
             self.failed.store(true, Ordering::SeqCst);
         }
+        self.control.settling.store(false, Ordering::SeqCst);
     }
     fn config(&self) -> AudioConfig {
         AudioConfig::STEREO
