@@ -296,6 +296,7 @@ fn drive(
             RemoteAudio {
                 enabled: crate::stream_audio::enabled(profile),
                 output: None,
+                packet: Duration::ZERO,
                 failed: Arc::clone(&failed),
                 failure: Arc::clone(&stream_failure),
             },
@@ -436,6 +437,7 @@ fn supported_formats() -> VideoFormats {
 struct RemoteAudio {
     enabled: bool,
     output: Option<crate::stream_audio::AudioOutput>,
+    packet: Duration,
     failed: Arc<AtomicBool>,
     failure: Arc<Mutex<Option<ProtocolError>>>,
 }
@@ -463,6 +465,8 @@ impl AudioDecoder for RemoteAudio {
         ) {
             Ok(output) => {
                 self.output = Some(output);
+                self.packet =
+                    Duration::from_secs(u64::from(config.samples_per_frame)) / config.sample_rate;
                 0
             }
             Err(error) => {
@@ -477,9 +481,15 @@ impl AudioDecoder for RemoteAudio {
         self.output = None;
     }
     fn decode_and_play_sample(&mut self, frame: AudioFrame<&[u8]>) {
-        if let Some(output) = self.output.as_ref()
-            && let Err(error) = output.push(frame.buffer)
-        {
+        let played = match self.output.as_ref() {
+            Some(output) if frame.buffer.is_empty() => {
+                output.conceal(self.packet);
+                Ok(())
+            }
+            Some(output) => output.push(frame.buffer),
+            None => Ok(()),
+        };
+        if let Err(error) = played {
             *lock(&self.failure) = Some(error);
             self.failed.store(true, Ordering::SeqCst);
         }
