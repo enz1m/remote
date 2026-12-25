@@ -1,6 +1,6 @@
 [package]
 name = "enzim-remote"
-version = "0.1.19"
+version = "0.1.20"
 authors = ["enzUI contributors"]
 edition = "2024"
 publish = false

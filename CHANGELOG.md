@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.20 — 2026-12-26
+
+- Streaming goes on after a lost audio packet.
+- Connect again right after cancelling a connection.
+
 ## 0.1.19 — 2026-12-23
 
 - Connect to a computer from one window, which also asks for a missing user name.
