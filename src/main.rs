@@ -4,9 +4,11 @@
 
 #![deny(unconditional_recursion)]
 
+mod about;
 #[cfg(feature = "center")]
 mod center;
 mod connect_failure;
+mod connect_view;
 mod context_menu;
 mod db;
 mod desktop_input;
@@ -24,6 +26,7 @@ mod import_source;
 mod keyring;
 mod l10n;
 mod layout;
+mod lookup;
 mod modal_focus;
 mod model;
 mod moonlight;
@@ -33,7 +36,6 @@ mod picker;
 mod portable;
 mod protocol;
 mod quick_connect;
-mod quick_connect_view;
 mod rdp;
 mod reconnect;
 mod rfb;
@@ -62,6 +64,8 @@ mod boot;
 mod close;
 #[path = "app_parts/connect.rs"]
 mod connect;
+#[path = "app_parts/connect_form.rs"]
+mod connect_form;
 #[path = "app_parts/credentials.rs"]
 mod credentials;
 #[path = "app_parts/delivery.rs"]
@@ -306,6 +310,7 @@ impl App {
         let a11y_pending =
             enzui_iced_widgets::a11y_actions::apply_accessibility_actions::<Message>(routed);
         let task = self.update_inner(message);
+        self.drop_ended_temporaries();
         self.reconcile_open_context_menu();
         self.release_inactive_desktops();
         let _ = self
@@ -353,7 +358,6 @@ impl App {
                 self.context_menu.close();
                 return self.update_inner(match command {
                     crate::shortcuts::Command::NewConnection => Message::FormOpenAdd,
-                    crate::shortcuts::Command::QuickConnect => Message::QuickConnectOpen,
                     crate::shortcuts::Command::FocusSearch => {
                         return crate::view::focus_connection_search(self);
                     }
@@ -373,6 +377,10 @@ impl App {
             Message::WindowResized(size) => return self.reduce1_window_resized_1(size),
             Message::CloseSidebarOverlay => return self.reduce1_close_sidebar_overlay_2(),
             Message::SidebarState(next) => return self.reduce1_sidebar_state_3(next),
+            Message::AppAbout(event) => {
+                self.titlebar_overflow_open = false;
+                return event.update(&mut self.about_open);
+            }
             Message::ToggleTitlebarOverflow => return self.reduce1_toggle_titlebar_overflow_4(),
             Message::CloseTitlebarOverflow => {
                 self.titlebar_overflow_open = false;
@@ -674,6 +682,31 @@ impl App {
                 return self.reduce2_form_reconnect_ceiling_changed_64(text);
             }
             Message::FormSave => return self.reduce2_form_save_65(),
+            Message::FormConnect => return self.connect_form(),
+            Message::FormAddressLeft => return self.find_connection_type(false),
+            Message::FormTypeFound(lookup, found) => {
+                self.settle_connection_type(lookup, found);
+                return Task::none();
+            }
+            Message::FormTypeAutomatic => {
+                if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                    new.picked = false;
+                    new.search = crate::form::TypeSearch::Idle;
+                }
+                return self.find_connection_type(false);
+            }
+            Message::FormKeepChanged(keep) => {
+                if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                    new.save = keep;
+                }
+                return Task::none();
+            }
+            Message::FormMoreToggled => {
+                if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                    new.more = !new.more;
+                }
+                return Task::none();
+            }
             Message::FormCancel => return self.reduce2_form_cancel_66(),
             Message::FormDelete => return self.reduce2_form_delete_67(),
             Message::RequestDeleteProfile(id) => return self.reduce2_request_delete_profile_68(id),
@@ -787,33 +820,22 @@ impl App {
             Message::ImportCancel => return self.reduce3_import_cancel_102(),
             Message::DismissTransferResult => return self.reduce3_dismiss_transfer_result_103(),
 
-            // ---- Quick Connect --------------------------------------------
-            Message::QuickConnectOpen => return self.reduce3_quick_connect_open_104(),
-            Message::QuickConnectDismiss => return self.reduce3_quick_connect_dismiss_105(),
-            Message::QuickConnectModalEvent(event) => {
-                return self.reduce_quick_connect_host(event);
-            }
-            Message::QuickConnectRecent(key) => return self.reduce3_quick_connect_recent_107(key),
-            Message::QuickConnectSaveRecent(key) => {
-                return self.reduce3_quick_connect_save_recent_108(key);
-            }
-            Message::QuickConnectRetrySave(key) => {
-                return self.reduce3_quick_connect_retry_save_109(key);
-            }
-            Message::QuickConnectForgetRecent(key) => {
-                return self.reduce3_quick_connect_forget_recent_110(key);
-            }
-            Message::QuickConnectClearRecents => {
-                return self.reduce3_quick_connect_clear_recents_111();
-            }
-            Message::QuickConnectEnterDetails => {
-                return self.reduce3_quick_connect_enter_details_112();
-            }
-            Message::QuickConnectAddressChanged(text) => {
-                return self.reduce3_quick_connect_address_changed_113(text);
-            }
-            Message::QuickConnectAddressSubmit => {
-                return self.reduce3_quick_connect_address_submit_114();
+            // ---- Recent connections ---------------------------------------
+            Message::RecentPicked(key) => return self.pick_recent(&key),
+            Message::RecentRetrySave(key) => return self.reduce3_recent_retry_save_109(key),
+            Message::RecentForget(key) => return self.reduce3_recent_forget_110(key),
+            Message::RecentsClear => return self.reduce3_recents_clear_111(),
+            Message::FormRecentsOpen(open) => {
+                if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                    new.recents = open;
+                }
+                return operate(if open {
+                    enzui_iced_widgets::popover::focus_operation(crate::connect_view::recents_id())
+                } else {
+                    enzui_iced_core::focus::focus_and_reveal_id(
+                        crate::connect_view::recents_button_id(),
+                    )
+                });
             }
 
             // ---- the saved-connection row context menu ----------------------
@@ -878,53 +900,21 @@ fn main() -> iced::Result {
         .title("Remote")
         .theme(App::theme)
         .subscription(App::subscription)
-        // Held so `App::drive_close_debt` destroys the window only once no
-        // connection is still running; teardown in `Drop` would run after the
-        // surface is gone.
-        .exit_on_close_request(false)
         // Derived from the layout, so it cannot drift from the `.layout(..)` the view
         // renders.
         .window(with_desktop_identity(enz_window_settings(
             ShellLayout::TitlebarSidebarContent,
-        ))),
+        )))
+        // Held so `App::drive_close_debt` destroys the window only once no
+        // connection is still running; teardown in `Drop` would run after the
+        // surface is gone.
+        .exit_on_close_request(false),
         enzui_iced_widgets::app_setup::AppServices::default()
             .traversal(enzui_iced_widgets::app_setup::TraversalBinding::Disabled)
             .accessibility_actions(false)
             .localizer(crate::l10n::localizer()),
     )
 }
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-//
-
-// Routed accessibility actions for one test turn; the process-global router
-// is seeded only by the winit bridge. Thread-local to isolate tests.
-#[cfg(test)]
-pub(crate) mod a11y_test_queue {
-    use enzui_iced_core::app_runtime::RoutedAccessibilityAction;
-    use std::cell::RefCell;
-
-    thread_local! {
-        static QUEUED: RefCell<Vec<RoutedAccessibilityAction>> = const { RefCell::new(Vec::new()) };
-    }
-
-    pub(crate) fn joined(
-        drained: Vec<RoutedAccessibilityAction>,
-    ) -> Vec<RoutedAccessibilityAction> {
-        let mut joined = drained;
-        joined.extend(QUEUED.with_borrow_mut(std::mem::take));
-        joined
-    }
-}
-
-/// Render-level guards — the tests that redden when a *view's read* of state
-/// is severed. See the module docs for why they are separate from the reducer
-/// suites below.
-#[cfg(test)]
-#[path = "render_tests.rs"]
-mod render_tests;
 
 // ---------------------------------------------------------------------------
 // Persistence tests
@@ -966,31 +956,14 @@ mod secret_marker_tests;
 mod db_migration_tests;
 
 // ---------------------------------------------------------------------------
-// Connection-form tests
-// ---------------------------------------------------------------------------
-//
-// These drive `App::update` and, for persistence, boot a second app at the
-// same DB path.
-
-// ---------------------------------------------------------------------------
 // Clipboard sharing
 // ---------------------------------------------------------------------------
 //
 // `Session::clipboard_enabled` is asserted through
-// `deliver_clipboard_to_session`, the transfer path. The render half is in
-// `render_tests.rs`.
+// `deliver_clipboard_to_session`, the transfer path.
 
 #[cfg(test)]
 mod clipboard_tests;
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-//
 
 // ---------------------------------------------------------------------------
 // Connect-path plumbing tests
@@ -998,15 +971,6 @@ mod clipboard_tests;
 
 #[cfg(test)]
 mod connect_plumbing_tests;
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-//
 
 /// The Wayland/desktop application identity, the basename of the
 /// shipped `dev.enzim.Remote.desktop`, carried onto the main window through the

@@ -48,6 +48,21 @@ pub fn suggested_name(profile_name: &str, at: chrono::DateTime<chrono::Local>) -
     format!("{} {}.png", stem.trim_end(), at.format("%Y-%m-%d %H.%M.%S"))
 }
 
+/// The file to write for a chosen name, which gets `.png` when it has no ending.
+///
+/// A file from the document portal keeps its exact name: the portal hides any other.
+#[must_use]
+pub fn file_name(chosen: &std::path::Path) -> std::path::PathBuf {
+    let granted = chosen.starts_with("/run/flatpak/doc")
+        || std::env::var_os("XDG_RUNTIME_DIR")
+            .is_some_and(|dir| chosen.starts_with(std::path::Path::new(&dir).join("doc")));
+    if granted || chosen.extension().is_some() {
+        chosen.to_path_buf()
+    } else {
+        chosen.with_extension("png")
+    }
+}
+
 /// Encode an RGBA8 picture as an opaque PNG.
 ///
 /// The remote desktop has no meaningful transparency (VNC pads its pixels and
@@ -145,4 +160,18 @@ pub async fn save(path: std::path::PathBuf, shot: PendingScreenshot) -> Result<S
 }
 
 #[cfg(test)]
-mod tests {}
+mod tests {
+    #[test]
+    fn a_name_without_an_ending_gets_one_outside_the_document_portal() {
+        for (chosen, written) in [
+            ("/home/me/desk", "/home/me/desk.png"),
+            ("/home/me/desk.PNG", "/home/me/desk.PNG"),
+            ("/run/flatpak/doc/1a2b/desk", "/run/flatpak/doc/1a2b/desk"),
+        ] {
+            assert_eq!(
+                super::file_name(chosen.as_ref()),
+                std::path::PathBuf::from(written)
+            );
+        }
+    }
+}

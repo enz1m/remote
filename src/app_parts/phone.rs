@@ -25,10 +25,6 @@ impl App {
             return self.dialogs.dismiss(&key, escape).1;
         } else if self.form.is_some() {
             return self.update(Message::FormModalEvent(ModalHostEvent::Dismissed(escape)));
-        } else if self.quick_connect_open {
-            return self.update(Message::QuickConnectModalEvent(
-                ModalHostEvent::Dismissed(escape),
-            ));
         } else if self.native_fullscreen
             && let Some(pid) = self.selected_profile
         {

@@ -97,7 +97,7 @@ impl App {
     /// Every departure from `SessionStatus::Connected`, a deleted profile and a
     /// window close take this route. Dropping the
     /// [`enzui_iced_core::media::BoundedFrameSink`] frees up to
-    /// `crate::framebuffer::MAX_RETAINED_BYTES` immediately. The polling task
+    /// two retained frames immediately. The polling task
     /// cannot be cancelled (a wedged backend may never drop its sender), so the
     /// stream generation is forgotten and its later events match nothing.
     pub(crate) fn retire_session_surface(&mut self, pid: Uuid) {

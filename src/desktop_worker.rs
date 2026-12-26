@@ -23,7 +23,7 @@ pub(crate) trait Transport: Send + Sync + std::fmt::Debug + 'static {
     const MAX_SESSIONS: usize = 8;
     const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
     const NATIVE_CLIPBOARD: bool = false;
-    fn interrupt() {}
+    fn interrupt(_: &Arc<Control>) {}
     fn run(
         profile: &ConnectionProfile,
         password: &str,
@@ -49,6 +49,8 @@ use crate::rdp::RdpBackend;
 pub(crate) struct Control {
     pub(crate) route: Mutex<Option<Arc<crate::tunnel::Route>>>,
     pub(crate) cancelled: AtomicBool,
+    /// Set while the host holds a launch that would block the next one if dropped.
+    pub(crate) settling: AtomicBool,
     pub(crate) input_failed: AtomicBool,
     pub(crate) active: AtomicBool,
     pub(crate) input_capture: Arc<AtomicBool>,
@@ -98,6 +100,11 @@ impl Control {
         self.input_failed.store(true, Ordering::SeqCst);
         self.cancelled.store(true, Ordering::SeqCst);
         self.sever_socket();
+    }
+
+    /// Lets the current request finish even when the connection is cancelled.
+    pub(crate) fn release(&self) {
+        lock(&self.socket).take();
     }
 
     pub(crate) fn adopt(&self, socket: &TcpStream) -> std::io::Result<()> {
@@ -160,7 +167,7 @@ impl<T: Transport> DesktopBackend<T> {
             && Arc::ptr_eq(&session.control, control)
         {
             session.control.cancel();
-            T::interrupt();
+            T::interrupt(&session.control);
         }
         Self::collect(&mut state);
     }
@@ -169,7 +176,7 @@ impl<T: Transport> DesktopBackend<T> {
         let mut state = lock(&self.state);
         if let Some(session) = state.sessions.get(&id) {
             session.control.cancel();
-            T::interrupt();
+            T::interrupt(&session.control);
         }
         Self::collect(&mut state);
     }
@@ -180,7 +187,7 @@ impl<T: Transport> DesktopBackend<T> {
         state.resume_pending = false;
         for session in state.sessions.values() {
             session.control.cancel();
-            T::interrupt();
+            T::interrupt(&session.control);
         }
         Self::collect(&mut state);
     }
@@ -320,9 +327,12 @@ impl<T: Transport> RemoteProtocol for DesktopBackend<T> {
         profile: &ConnectionProfile,
         password: Option<&str>,
     ) -> Result<(Vec<SessionEvent>, Option<SessionStream>), ProtocolError> {
-        if profile.protocol != T::PROTOCOL
-            || (T::PROTOCOL == Protocol::Rdp && profile.username.trim().is_empty())
-        {
+        if T::PROTOCOL == Protocol::Rdp && profile.username.trim().is_empty() {
+            return Err(ProtocolError::Refused(
+                "This computer needs a user name. Edit the connection to add one.".into(),
+            ));
+        }
+        if profile.protocol != T::PROTOCOL {
             return Err(ProtocolError::Refused(
                 "The profile does not meet the transport requirements.".into(),
             ));
@@ -358,6 +368,7 @@ impl<T: Transport> RemoteProtocol for DesktopBackend<T> {
         let control = Arc::new(Control {
             route: std::sync::Mutex::new(None),
             cancelled: AtomicBool::new(false),
+            settling: AtomicBool::new(false),
             input_failed: AtomicBool::new(false),
             active: AtomicBool::new(false),
             input_capture: Arc::new(AtomicBool::new(false)),
@@ -401,6 +412,7 @@ impl<T: Transport> RemoteProtocol for DesktopBackend<T> {
                         ready_tx,
                     );
                 }));
+                worker_control.settling.store(false, Ordering::SeqCst);
                 let route = lock(&worker_control.route).take();
                 drop(route);
                 worker_control.sever_socket();
@@ -486,7 +498,7 @@ impl<T: Transport> RemoteProtocol for DesktopBackend<T> {
         }
         session.inputs.try_send(inputs.to_vec()).map_err(|_| {
             session.control.fail_input();
-            T::interrupt();
+            T::interrupt(&session.control);
             ProtocolError::Transport(
                 "RDP input could not be queued; the connection was closed to release held input."
                     .into(),

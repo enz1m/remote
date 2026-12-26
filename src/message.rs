@@ -17,6 +17,7 @@ use crate::{SaveIntent, SecretSlot};
 
 #[derive(Debug, Clone)]
 pub enum Message {
+    AppAbout(enzui_iced_widgets::about_dialog::AboutAction),
     AppCommand(crate::shortcuts::Command),
     FormSectionChanged(crate::form::FormSection, bool),
     // Navigation / shell
@@ -284,6 +285,16 @@ pub enum Message {
     /// Persist the draft: SQLite for the profile, the OS keyring for the
     /// password. Inert when the draft cannot be saved.
     FormSave,
+    /// Connect with the draft, after finding out its type if that is unknown.
+    FormConnect,
+    /// The address field lost focus.
+    FormAddressLeft,
+    /// A lookup ended: its id, and the type that answered.
+    FormTypeFound(Uuid, Option<crate::model::Protocol>),
+    /// Go back to finding the connection type.
+    FormTypeAutomatic,
+    FormKeepChanged(bool),
+    FormMoreToggled,
     /// Close without writing anything.
     FormCancel,
     /// Delete the profile being edited (add-mode is inert).
@@ -409,52 +420,26 @@ pub enum Message {
     HelpDialog(enzui_iced_widgets::modal_host::DialogEvent<crate::shortcuts::Dialog>),
     CloseHelp,
 
-    // ---- Quick Connect --------------------------------------------------
-    /// Open the Quick Connect dialog: the recents list plus an `Enter details…` entry.
-    QuickConnectOpen,
-    /// Dismiss the dialog without doing anything.
-    QuickConnectDismiss,
-    /// Escape / scrim / Tab inside the Quick Connect dialog. Carries the whole
-    /// host event for the same reason [`Self::FormModalEvent`] does: funnelling
-    /// a Tab into the dismissal closes the dialog the user was tabbing inside
-    ///.
-    QuickConnectModalEvent(enzui_iced_widgets::modal_host::ModalHostEvent),
-    /// Connect on a recent row: seed the connection form from that endpoint with a
-    /// blank password. Named by [`crate::quick_connect::RecentConnection::key`]
-    /// because a connect re-sorts the list.
-    QuickConnectRecent(String),
-    /// Save as a connection (no session) on a recent row: persist a profile and open
-    /// nothing.
-    QuickConnectSaveRecent(String),
-    /// `Enter details…` — close the dialog and present a blank add form.
-    QuickConnectEnterDetails,
-    /// Retry the refused store write for one live recent, named by
-    /// [`crate::quick_connect::RecentConnection::key`].
+    // ---- Recent connections -------------------------------------------
+    /// Fill the form from the recent named by
+    /// [`crate::quick_connect::RecentConnection::key`], since every connect
+    /// re-sorts the list.
+    RecentPicked(String),
+    /// Retry the refused store write for one live recent.
     ///
-    /// Raised by the per-row retry the dialog shows only while an entry is in
-    /// `App::unsaved_recents`. The row itself is already on screen and stays
-    /// there either way; what this changes is whether the next launch has it.
-    QuickConnectRetrySave(String),
+    /// The row is already on screen and stays there either way; what this
+    /// changes is whether the next launch has it.
+    RecentRetrySave(String),
     /// Forget one recorded endpoint, named by its identity.
     ///
     /// The store delete settles before the row leaves the list, so a
     /// refused delete leaves the entry visible rather than removing it from a
     /// screen the next launch contradicts.
-    QuickConnectForgetRecent(String),
+    RecentForget(String),
     /// Forget the whole history. Same settle-before-removal rule as
-    /// [`Self::QuickConnectForgetRecent`], applied to every row at once.
-    QuickConnectClearRecents,
-    /// The Quick Connect address entry's value changed. This is the
-    /// bare host / `host:port` / URI field at the top of the dialog. Live
-    /// parsing happens in the view via [`crate::quick_connect::parse_address`];
-    /// this message just stores the raw text.
-    QuickConnectAddressChanged(String),
-    /// The address entry was submitted (Enter or the Connect button):
-    /// parse the raw text with [`crate::quick_connect::parse_address`]. On
-    /// `Ok`, close the dialog and open a seeded add form the same way
-    /// [`Self::QuickConnectRecent`] does. On `Err`, leave the field open with
-    /// the inline error visible — no dialog dismissal, no connect attempt.
-    QuickConnectAddressSubmit,
+    /// [`Self::RecentForget`], applied to every row at once.
+    RecentsClear,
+    FormRecentsOpen(bool),
 
     // ---- the saved-connection row context menu ---------------------------
     /// A right-click landed on a profile row, at that viewport point.
@@ -507,6 +492,7 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::WindowResized(..) => "WindowResized",
             Self::CloseSidebarOverlay => "CloseSidebarOverlay",
             Self::SidebarState(..) => "SidebarState",
+            Self::AppAbout(_) => "AppAbout",
             Self::ToggleTitlebarOverflow => "ToggleTitlebarOverflow",
             Self::ToggleImportMenu => "ToggleImportMenu",
             Self::CloseImportMenu => "CloseImportMenu",
@@ -595,6 +581,13 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::FormReconnectAttemptsChanged(..) => "FormReconnectAttemptsChanged",
             Self::FormReconnectCeilingChanged(..) => "FormReconnectCeilingChanged",
             Self::FormSave => "FormSave",
+            Self::FormConnect => "FormConnect",
+            Self::FormAddressLeft => "FormAddressLeft",
+            Self::FormTypeFound(..) => "FormTypeFound",
+            Self::FormTypeAutomatic => "FormTypeAutomatic",
+            Self::FormKeepChanged(..) => "FormKeepChanged",
+            Self::FormMoreToggled => "FormMoreToggled",
+            Self::FormRecentsOpen(..) => "FormRecentsOpen",
             Self::FormCancel => "FormCancel",
             Self::FormDelete => "FormDelete",
             Self::FormModalEvent(..) => "FormModalEvent",
@@ -637,17 +630,10 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::InstanceWake => "InstanceWake",
             Self::HelpDialog(_) => "HelpDialog",
             Self::CloseHelp => "CloseHelp",
-            Self::QuickConnectOpen => "QuickConnectOpen",
-            Self::QuickConnectDismiss => "QuickConnectDismiss",
-            Self::QuickConnectModalEvent(..) => "QuickConnectModalEvent",
-            Self::QuickConnectRecent(..) => "QuickConnectRecent",
-            Self::QuickConnectSaveRecent(..) => "QuickConnectSaveRecent",
-            Self::QuickConnectRetrySave(..) => "QuickConnectRetrySave",
-            Self::QuickConnectForgetRecent(..) => "QuickConnectForgetRecent",
-            Self::QuickConnectClearRecents => "QuickConnectClearRecents",
-            Self::QuickConnectEnterDetails => "QuickConnectEnterDetails",
-            Self::QuickConnectAddressChanged(..) => "QuickConnectAddressChanged",
-            Self::QuickConnectAddressSubmit => "QuickConnectAddressSubmit",
+            Self::RecentPicked(..) => "RecentPicked",
+            Self::RecentRetrySave(..) => "RecentRetrySave",
+            Self::RecentForget(..) => "RecentForget",
+            Self::RecentsClear => "RecentsClear",
             Self::OpenContextMenu(..) => "OpenContextMenu",
             Self::ContextMenuEvent(..) => "ContextMenuEvent",
             Self::ContextRowActivated(..) => "ContextRowActivated",

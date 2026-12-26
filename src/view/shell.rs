@@ -5,7 +5,7 @@ use super::*;
 /// Flush content with an independent sidebar header.
 pub(crate) fn shell_tokens(enz: &EnzTheme) -> ShellTokens {
     ShellTokens {
-        sidebar_width: enz.sizing.sidebar_width,
+        sidebar_width: enzui_iced_theme::text_scale::effective().apply_px(enz.sizing.sidebar_width),
         sidebar_width_adaptive: false,
         sidebar_header: SidebarHeader::Inside,
         ..ShellTokens::flush_page()
@@ -113,8 +113,7 @@ fn overlays<'a>(app: &'a App, shell: Element<'a, Message>) -> Element<'a, Messag
     }
     let with_menu = host.into_element();
 
-    let with_quick = crate::quick_connect_view::present(app, with_menu);
-    let with_form = crate::form_view::present(app, with_quick);
+    let with_form = crate::form_view::present(app, with_menu);
     // Presented last so it stacks above the connection form, whose Delete button
     // opens it.
     let with_confirm = delete_confirm(app, with_form);

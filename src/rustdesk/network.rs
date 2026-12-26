@@ -263,6 +263,7 @@ mod tests {
         let control = Control {
             route: std::sync::Mutex::new(None),
             cancelled: AtomicBool::new(false),
+            settling: AtomicBool::new(false),
             input_failed: AtomicBool::new(false),
             active: AtomicBool::new(false),
             input_capture: std::sync::Arc::new(AtomicBool::new(false)),

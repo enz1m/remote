@@ -38,13 +38,8 @@ impl App {
         let Some(shot) = self.pending_screenshot.take() else {
             return Task::none();
         };
-        let path = if chosen.extension().is_none() {
-            chosen.with_extension("png")
-        } else {
-            chosen.to_path_buf()
-        };
         Task::perform(
-            crate::screenshot::save(path, shot),
+            crate::screenshot::save(crate::screenshot::file_name(chosen), shot),
             Message::ScreenshotSaved,
         )
     }

@@ -17,10 +17,20 @@
   <url type="bugtracker">https://github.com/enz1m/remote/issues</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/enz1m/remote/49a3cba242fdb4d42ed721bdf7f61371b20aeea3/docs/screenshots/lavender.png</image>
+      <caption>Remote showing another desktop</caption>
+      <image>https://raw.githubusercontent.com/enz1m/remote/e1d9298b67feea8e9ef082f45c6de5b13f896f53/docs/screenshots/window-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Remote in dark mode</caption>
+      <image>https://raw.githubusercontent.com/enz1m/remote/e1d9298b67feea8e9ef082f45c6de5b13f896f53/docs/screenshots/window-dark.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.19" date="2026-12-23">
+      <description><p>Connect to a computer from one window, which also asks for a missing user name. Screenshots and exported connections can be saved in the folder you choose. Everything in the app grows with the text size you choose in Settings. Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining. The new texts are available in all supported languages.</p></description>
+    </release>
+    <release version="0.1.18" date="2026-12-20"><description><p>Choose About Remote from the menu to see the app version, licence, website and source code.</p></description></release>
+    <release version="0.1.17" date="2026-12-20"><description><p>This update includes enzUI support for clearing search fields and more even borders around full-width content.</p></description></release>
     <release version="0.1.16" date="2026-12-16"><description><p>Screen readers can now see and read the app. The app now uses the 26.08 Freedesktop runtime.</p></description></release>
     <release version="0.1.15" date="2026-12-16"><description><p>The app command is now enzim-remote, and integration with the desktop uses the dev.enzim service names.</p></description></release>
     <release version="0.1.14" date="2026-12-15"><description><p>The app ID is now dev.enzim.Remote.</p></description></release>

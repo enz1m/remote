@@ -146,10 +146,9 @@ pub fn bound_group_heading(raw: &str) -> String {
 /// Return a bounded, single-line `host` or `host:port` subtitle for
 /// presentation.
 ///
-/// The port is shown only when it differs from `default_port`, matching
-/// [`crate::model::ConnectionProfile::host_display`]. Only the host is scrubbed
-/// and byte-capped; the port is appended afterwards so a long host cannot swallow
-/// it. Raw `host`/`port` remain for search, export, editing and dispatch.
+/// The port is shown only when it differs from `default_port`. Only the host is
+/// scrubbed and byte-capped; the port is appended afterwards so a long host
+/// cannot swallow it. Raw `host`/`port` remain for search, export, editing and dispatch.
 #[must_use]
 pub fn bound_host_display(host: &str, port: u16, default_port: u16) -> String {
     let cleaned = scrub(host);

@@ -179,10 +179,10 @@ impl App {
 
     /// Whether a dialog or chooser owns keyboard traversal.
     pub fn modal_open(&self) -> bool {
-        !self.dialogs.is_empty()
+        self.about_open
+            || !self.dialogs.is_empty()
             || self.transfer_picker.is_pending()
             || self.form.is_some()
-            || self.quick_connect_open
             || self.pending_delete_profile.is_some()
     }
 
@@ -220,18 +220,8 @@ impl App {
     }
 
     // Dismissal and application must inspect the same accessibility batch.
-    #[cfg(not(test))]
     pub(crate) fn drain_routed_accessibility_actions()
     -> Vec<enzui_iced_core::app_runtime::RoutedAccessibilityAction> {
         enzui_iced_core::app_runtime::drain_accessibility_actions()
-    }
-
-    // Only the winit accessibility bridge can seed the process-global router,
-    // so a reducer test hands its routed actions to the same seam this turn
-    // drains.
-    #[cfg(test)]
-    pub(crate) fn drain_routed_accessibility_actions()
-    -> Vec<enzui_iced_core::app_runtime::RoutedAccessibilityAction> {
-        crate::a11y_test_queue::joined(enzui_iced_core::app_runtime::drain_accessibility_actions())
     }
 }

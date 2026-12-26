@@ -16,12 +16,11 @@
 //! # Scripted, not simulated
 //!
 //! A [`ServerScript`] is a list of [`Step`]s performed in order, which makes
-//! hostile cases reachable: `Step::Raw` writes arbitrary bytes, `Step::Stall`
-//! waits silently, and `Step::CloseAbruptly` hangs up anywhere.
+//! hostile cases reachable: `Step::Raw` writes arbitrary bytes and
+//! `Step::CloseAbruptly` hangs up anywhere.
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -40,14 +39,9 @@ pub const FIXTURE_TIMEOUT: Duration = Duration::from_secs(20);
 ///
 /// The owner's session is dropped first (drop order is reverse of
 /// declaration, and the app outlives nothing here), which closes the socket
-/// and makes every fixture read return at once, so the only thing left to
-/// wait out is a trailing [`Step::Stall`]. Bounded, and detaching on timeout:
+/// and makes every fixture read return at once. Bounded, and detaching on timeout:
 /// the socket is gone, so a straggler can move no bytes.
 const SCRIPT_JOIN_DEADLINE: Duration = Duration::from_millis(2500);
-
-/// How long a `Stall` step waits — long enough to exceed a deadline under
-/// test, short enough that a test which reaches it still finishes.
-pub const STALL: Duration = Duration::from_millis(1500);
 
 /// One thing the scripted server does.
 #[derive(Clone, Debug)]
@@ -81,17 +75,6 @@ pub enum Step {
     /// Read `SetPixelFormat`, `SetEncodings` and the first
     /// `FramebufferUpdateRequest`, recording each for assertion.
     ExpectClientSetup,
-    /// Write a `FramebufferUpdate` carrying one Raw rectangle filled with this
-    /// colour, given as `(r, g, b)`.
-    RawRect {
-        x: u16,
-        y: u16,
-        width: u16,
-        height: u16,
-        colour: (u8, u8, u8),
-    },
-    /// Write a `FramebufferUpdate` carrying a `DesktopSize` pseudo-rectangle.
-
     /// Write a rectangle header with this encoding and no data, for the
     /// unsupported-encoding case.
     RectWithEncoding {
@@ -109,16 +92,10 @@ pub enum Step {
     /// Write a Raw rectangle header and then fewer pixel bytes than it
     /// promises, then close.
     TruncatedRect { width: u16, height: u16 },
-    /// Read one client message of this length and record it.
-    ExpectClientMessage { bytes: usize },
     /// Write arbitrary bytes.
     Raw(Vec<u8>),
-    /// Write nothing and wait, so a deadline under test can expire.
-    Stall,
     /// Hang up.
     CloseAbruptly,
-    /// Signal the test that the script reached this point.
-    Checkpoint(&'static str),
 }
 
 /// What the server observed, for assertions about what the client sent.
@@ -141,7 +118,6 @@ pub struct ScriptedServer {
     /// (`close_profile`, a reducer's session list) would silently miss.
     profile: crate::model::ConnectionProfile,
     observed: Arc<Mutex<Observed>>,
-    checkpoints: Receiver<&'static str>,
     worker: Option<std::thread::JoinHandle<()>>,
 }
 
@@ -151,7 +127,6 @@ impl ScriptedServer {
         let listener = TcpListener::bind(("127.0.0.1", 0)).expect("loopback bind");
         let address = listener.local_addr().expect("assigned port");
         let observed = Arc::new(Mutex::new(Observed::default()));
-        let (checkpoint_tx, checkpoints) = std::sync::mpsc::channel();
 
         let worker = {
             let observed = Arc::clone(&observed);
@@ -163,7 +138,7 @@ impl ScriptedServer {
                     };
                     let _ = socket.set_read_timeout(Some(FIXTURE_TIMEOUT));
                     let _ = socket.set_write_timeout(Some(FIXTURE_TIMEOUT));
-                    run_script(&mut socket, script, &observed, &checkpoint_tx);
+                    run_script(&mut socket, script, &observed);
                 })
                 .expect("fixture thread")
         };
@@ -178,7 +153,6 @@ impl ScriptedServer {
         Self {
             profile,
             observed,
-            checkpoints,
             worker: Some(worker),
         }
     }
@@ -192,14 +166,6 @@ impl ScriptedServer {
     /// The same profile, and therefore the same id, on every call.
     pub fn profile(&self) -> crate::model::ConnectionProfile {
         self.profile.clone()
-    }
-
-    /// Wait for the next checkpoint, bounded.
-    ///
-    /// Returns `None` on timeout so a caller states the failure itself rather
-    /// than letting the suite hang.
-    pub fn checkpoint(&self) -> Option<&'static str> {
-        self.checkpoints.recv_timeout(FIXTURE_TIMEOUT).ok()
     }
 
     pub fn observed(&self) -> std::sync::MutexGuard<'_, Observed> {
@@ -236,14 +202,9 @@ impl Drop for ScriptedServer {
     }
 }
 
-fn run_script(
-    socket: &mut TcpStream,
-    script: Vec<Step>,
-    observed: &Arc<Mutex<Observed>>,
-    checkpoints: &Sender<&'static str>,
-) {
+fn run_script(socket: &mut TcpStream, script: Vec<Step>, observed: &Arc<Mutex<Observed>>) {
     for step in script {
-        let ok = perform(socket, step, observed, checkpoints);
+        let ok = perform(socket, step, observed);
         if !ok {
             return;
         }
@@ -266,12 +227,7 @@ fn read_exact(socket: &mut TcpStream, buf: &mut [u8]) -> bool {
 }
 
 #[allow(clippy::too_many_lines)]
-fn perform(
-    socket: &mut TcpStream,
-    step: Step,
-    observed: &Arc<Mutex<Observed>>,
-    checkpoints: &Sender<&'static str>,
-) -> bool {
+fn perform(socket: &mut TcpStream, step: Step, observed: &Arc<Mutex<Observed>>) -> bool {
     match step {
         Step::Version => socket.write_all(wire::RFB_003_008).is_ok(),
         Step::VersionRaw(bytes) => socket.write_all(bytes).is_ok(),
@@ -383,23 +339,6 @@ fn perform(
             });
             true
         }
-        Step::RawRect {
-            x,
-            y,
-            width,
-            height,
-            colour,
-        } => {
-            let mut out = update_head(1);
-            out.extend_from_slice(&rect_header(x, y, width, height, wire::ENCODING_RAW));
-            let (r, g, b) = colour;
-            // The wire order for this client's imposed format: little-endian
-            // 32-bit with redShift 16, which in memory is [B, G, R, X].
-            for _ in 0..(width as usize * height as usize) {
-                out.extend_from_slice(&[b, g, r, 0x00]);
-            }
-            socket.write_all(&out).is_ok()
-        }
 
         Step::RectWithEncoding {
             width,
@@ -428,22 +367,9 @@ fn perform(
             let _ = socket.write_all(&out);
             false
         }
-        Step::ExpectClientMessage { bytes } => {
-            let mut buf = vec![0u8; bytes];
-            if !read_exact(socket, &mut buf) {
-                return false;
-            }
-            record(observed, |o| o.messages.push(buf));
-            true
-        }
         Step::Raw(bytes) => socket.write_all(&bytes).is_ok(),
 
-        Step::Stall => {
-            std::thread::sleep(STALL);
-            true
-        }
         Step::CloseAbruptly => false,
-        Step::Checkpoint(name) => checkpoints.send(name).is_ok(),
     }
 }
 

@@ -162,24 +162,24 @@ pub fn sidebar_row_path(app: &App, profile: uuid::Uuid) -> Option<Vec<String>> {
 /// list-row surface; the scoped keyboard decoder keeps navigation across folders.
 pub fn grouped_list<'a>(app: &'a App, groups: &Grouping) -> Vec<Element<'a, Message>> {
     if let Some(message) = list_empty_state(app.profiles.len(), groups.profile_count()) {
-        let mut page = enz_status_page(message)
-            .icon(if app.profiles.is_empty() {
-                "monitor"
-            } else {
-                "search"
-            })
-            .description(if app.profiles.is_empty() {
-                "Add a connection to get started."
-            } else {
-                "No saved connection matches this search."
-            })
-            .variant(StatusPageVariant::Inline)
-            .tone(StatusPageTone::Empty)
-            .id_prefix("remote-app-list-empty");
+        // The session area already offers to add the first connection.
         if app.profiles.is_empty() {
-            page = page.primary_action(new_connection_action());
+            return vec![
+                iced::widget::container(enz_text(message).tone(TextTone::Muted))
+                    .center_x(Length::Fill)
+                    .padding(24)
+                    .into(),
+            ];
         }
-        return vec![page.into_element()];
+        return vec![
+            enz_status_page(message)
+                .icon("search")
+                .description("No saved connection matches this search.")
+                .variant(StatusPageVariant::Inline)
+                .tone(StatusPageTone::Empty)
+                .id_prefix("remote-app-list-empty")
+                .into_element(),
+        ];
     }
     let rows = tree_rows(app, groups);
     let mut out = Vec::new();
@@ -320,7 +320,10 @@ pub fn grouped_list<'a>(app: &'a App, groups: &Grouping) -> Vec<Element<'a, Mess
                     .id(id)
                     .label(item.text.clone())
                     .selectable(false)
-                    .row_height(app.enz_theme.sizing.min_hit_target)
+                    .row_height(
+                        enzui_iced_theme::text_scale::effective()
+                            .apply_px(app.enz_theme.sizing.min_hit_target),
+                    )
                     .tokens_resolved(crate::theme::sidebar_folder_tokens)
                     .outer_gutter(0.0)
                     .content_padding(app.enz_theme.spacing.xs())

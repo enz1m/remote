@@ -6,6 +6,7 @@ use crate::protocol::ProtocolError;
 
 const MAX_PACKET: usize = 64 * 1024;
 const MAX_QUEUED: u64 = 512 * 1024;
+const PLAYBACK: &str = "pulsesink sync=false buffer-time=100000 latency-time=10000";
 
 pub(crate) struct AudioOutput {
     pipeline: gst::Pipeline,
@@ -45,7 +46,7 @@ impl AudioOutput {
                 gst::Array::from_iter(mapping.iter().map(|&n| i32::from(n).to_send_value())),
             )
             .build();
-        Self::new(caps, "opusdec plc=true")
+        Self::new(caps, "opusdec plc=true", PLAYBACK)
     }
 
     pub(crate) fn pcm(rate: u32, channels: u32) -> Result<Self, ProtocolError> {
@@ -61,12 +62,13 @@ impl AudioOutput {
                 .field("channels", channels as i32)
                 .build(),
             "identity",
+            PLAYBACK,
         )
     }
 
-    fn new(caps: gst::Caps, decoder: &str) -> Result<Self, ProtocolError> {
+    fn new(caps: gst::Caps, decoder: &str, sink: &str) -> Result<Self, ProtocolError> {
         let pipeline = gst::parse::launch(&format!(
-            "appsrc name=audio is-live=true format=time do-timestamp=true block=false max-bytes={MAX_QUEUED} ! queue max-size-buffers=32 max-size-bytes={MAX_QUEUED} max-size-time=200000000 leaky=downstream ! {decoder} ! audioconvert ! audioresample ! pulsesink sync=false buffer-time=100000 latency-time=10000"
+            "appsrc name=audio is-live=true format=time do-timestamp=true block=false max-bytes={MAX_QUEUED} ! queue max-size-buffers=32 max-size-bytes={MAX_QUEUED} max-size-time=200000000 leaky=downstream ! {decoder} ! audioconvert ! audioresample ! {sink}"
         ))
         .map_err(|_| error("Install the GStreamer audio, Opus and PulseAudio plugins to play remote audio."))?
         .downcast::<gst::Pipeline>()
@@ -110,6 +112,16 @@ impl AudioOutput {
             .map_err(|_| error("The audio output has stopped."))?;
         Ok(())
     }
+
+    /// Covers one lost packet, so later audio keeps its place.
+    pub(crate) fn conceal(&self, duration: std::time::Duration) {
+        if let Some(now) = self.pipeline.current_running_time()
+            && let Ok(duration) = gst::ClockTime::try_from(duration)
+        {
+            self.source
+                .send_event(gst::event::Gap::builder(now).duration(duration).build());
+        }
+    }
 }
 
 impl Drop for AudioOutput {
@@ -148,5 +160,30 @@ mod tests {
         ] {
             assert!(AudioOutput::opus(48000, channels, streams, coupled, &mapping).is_err());
         }
+    }
+
+    #[test]
+    fn a_lost_opus_packet_is_concealed_and_playback_goes_on() {
+        gst::init().unwrap();
+        let caps = gst::Caps::builder("audio/x-opus")
+            .field("rate", 48000i32)
+            .field("channels", 2i32)
+            .field("channel-mapping-family", 0i32)
+            .build();
+        let output =
+            AudioOutput::new(caps, "opusdec plc=true", "appsink name=out sync=false").unwrap();
+        let sink = output.pipeline.by_name("out").unwrap();
+        let sink = sink.downcast::<gstreamer_app::AppSink>().unwrap();
+        let frame = std::time::Duration::from_millis(20);
+        let packet = [0xfc, 0xff, 0xfe];
+        output.push(&packet).unwrap();
+        output.conceal(frame);
+        output.push(&packet).unwrap();
+        output.source.end_of_stream().unwrap();
+        let mut played = gst::ClockTime::ZERO;
+        while let Some(sample) = sink.try_pull_sample(gst::ClockTime::from_seconds(5)) {
+            played += sample.buffer().unwrap().duration().unwrap();
+        }
+        assert_eq!(played.mseconds(), 60);
     }
 }

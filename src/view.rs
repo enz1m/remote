@@ -32,9 +32,7 @@ use crate::{App, Message};
 pub(crate) use content::{action_for, content_area, session_pane};
 pub(crate) use content::{connection_edit_action_item, connection_session_action_item};
 pub use ids::DELETE_CONFIRM_SCOPE;
-pub(crate) use ids::{
-    add_button_id, edit_button_id, quick_connect_button_id, session_action_button_id,
-};
+pub(crate) use ids::{add_button_id, edit_button_id, session_action_button_id};
 pub use rows::{SIDEBAR_TREE_ID_PREFIX, profile_row_body, profile_row_trailing};
 pub(crate) use shell::focus_connection_search;
 pub use shell::shell;

@@ -55,8 +55,7 @@ pub const MAX_QUEUED_EVENTS: usize = 4;
 ///
 /// Equal to the single-frame ceiling in
 /// [`crate::framebuffer::REMOTE_FRAME_LIMITS`], so the largest accepted desktop is
-/// queued alone. A session's worst case is this plus
-/// `crate::framebuffer::MAX_RETAINED_BYTES`.
+/// queued alone. A session's worst case is this plus two retained frames.
 pub const MAX_QUEUED_BYTES: usize = 32 * 1024 * 1024;
 
 /// What one queued event costs against [`MAX_QUEUED_BYTES`].

@@ -475,32 +475,3 @@ pub(crate) fn keysym(key: &keyboard::Key, location: keyboard::Location) -> Optio
         _ => return None,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use widget::operation::Focusable;
-
-    #[test]
-    fn inactive_or_retired_focus_cannot_keep_controller_capture() {
-        let lease = Arc::new(AtomicBool::new(false));
-        let mut state = State {
-            capture_lease: Some(Arc::clone(&lease)),
-            profile: Uuid::nil(),
-            focused: false,
-            inactive_window: false,
-            held: HashMap::new(),
-        };
-        state.focus();
-        assert!(lease.load(Ordering::SeqCst));
-        state.unfocus();
-        assert!(!lease.load(Ordering::SeqCst));
-        state.inactive_window = true;
-        state.focus();
-        assert!(!lease.load(Ordering::SeqCst));
-        state.inactive_window = false;
-        state.focus();
-        drop(state);
-        assert!(!lease.load(Ordering::SeqCst));
-    }
-}

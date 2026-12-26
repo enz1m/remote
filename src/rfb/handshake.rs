@@ -3,13 +3,11 @@
 //!
 //! Decides whether a session may exist: version, security type, plaintext
 //! policy, and a `ServerInit` naming a desktop this build can hold.
-//! `SessionEvent::Ready` is reachable only from the end of [`handshake`], so a
+//! `SessionEvent::Ready` is reachable only from the end of [`negotiate`], so a
 //! green row means a framebuffer exists, not just a TCP connection. Runs on the
 //! `Task::perform` worker, never the reducer.
 
 use std::io::{Read, Write};
-#[cfg(test)]
-use std::net::TcpStream;
 use std::net::ToSocketAddrs;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -295,47 +293,6 @@ pub fn resolve(profile: &ConnectionProfile) -> Result<Destination, RfbFailure> {
     policy::admit(profile, &addresses).map_err(RfbFailure::Policy)
 }
 
-/// Run the handshake to completion on an already-connected socket.
-///
-/// The order is the protocol's, and every step is bounded:
-///
-/// 1. the server's version, checked by [`wire::check_version`];
-/// 2. the client's version;
-/// 3. the security list (a `u8` count; an empty list is RFB 3.8's refusal, whose
-///    reason is read under the length check);
-/// 4. the chosen type, from [`wire::choose_security`];
-/// 5. `SecurityResult`;
-/// 6. `ClientInit`;
-/// 7. `ServerInit`, whose dimensions must pass [`wire::check_dimensions`] and
-///    whose name length is checked before the name is read;
-/// 8. `SetPixelFormat`, `SetEncodings`, and the first full framebuffer request.
-///
-/// The plaintext policy is not re-decided here; [`resolve`] already admitted the
-/// destination.
-#[cfg(test)]
-pub fn handshake(
-    stream: &TcpStream,
-    destination: Destination,
-    cancelled: &AtomicBool,
-) -> Result<Handshake, RfbFailure> {
-    handshake_with_password(stream, destination, cancelled, None)
-}
-
-#[cfg(test)]
-pub fn handshake_with_password(
-    stream: &TcpStream,
-    destination: Destination,
-    cancelled: &AtomicBool,
-    password: Option<&str>,
-) -> Result<Handshake, RfbFailure> {
-    let mut stream =
-        super::io::Stream::new(stream.try_clone().map_err(|error| RfbFailure::Io {
-            phase: "preparing VNC",
-            reason: error.to_string(),
-        })?);
-    negotiate(&mut stream, destination, cancelled, password, None)
-}
-
 pub(super) struct VerifiedTls<'a> {
     host: &'a str,
     fingerprint: Option<policy::Fingerprint>,
@@ -444,6 +401,23 @@ fn write_plain_credentials(
     io.write_all(password.as_bytes(), phase)
 }
 
+/// Run the handshake to completion on an already-connected socket.
+///
+/// The order is the protocol's, and every step is bounded:
+///
+/// 1. the server's version, checked by [`wire::check_version`];
+/// 2. the client's version;
+/// 3. the security list (a `u8` count; an empty list is RFB 3.8's refusal, whose
+///    reason is read under the length check);
+/// 4. the chosen type, from [`wire::choose_security`];
+/// 5. `SecurityResult`;
+/// 6. `ClientInit`;
+/// 7. `ServerInit`, whose dimensions must pass [`wire::check_dimensions`] and
+///    whose name length is checked before the name is read;
+/// 8. `SetPixelFormat`, `SetEncodings`, and the first full framebuffer request.
+///
+/// The plaintext policy is not re-decided here; [`resolve`] already admitted the
+/// destination.
 pub(super) fn negotiate(
     stream: &mut super::io::Stream,
     destination: Destination,

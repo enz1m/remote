@@ -754,10 +754,3 @@ impl Retiring {
         }
     }
 }
-
-#[cfg(test)]
-impl RfbSession {
-    pub fn generation(&self) -> u64 {
-        self.generation
-    }
-}

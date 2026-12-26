@@ -174,6 +174,7 @@ pub struct App {
     /// Caller-owned open state for the titlebar's measured action overflow.
     /// Geometry remains view-derived; this flag only controls presentation of
     /// the already-folded commands.
+    pub about_open: bool,
     pub titlebar_overflow_open: bool,
 
     pub import_menu_open: bool,
@@ -452,22 +453,9 @@ pub struct App {
     /// `crate::picker::TransferOverrides::set` instead of mutating the process env.
     pub transfer_overrides: crate::picker::TransferOverrides,
 
-    /// Whether the Quick Connect dialog is showing.
-    ///
-    /// The dialog holds no editable state of its own: it lists [`Self::recents`]
-    /// and hands two of its three actions to the connection form.
-    pub quick_connect_open: bool,
-    /// Owned scope/invoker for the currently presented Quick Connect dialog.
-    pub(crate) quick_connect_focus: Option<enzui_iced_widgets::modal_host::ModalFocusLifecycle>,
-
-    /// The Quick Connect address entry's raw text, and its most recent parse
-    /// error (`None` while the field is empty or the last submit succeeded).
-    ///
-    /// The view parses live for its preview; an error is stored only after Enter
-    /// or Connect, so a partly typed address does not paint the field red.
-    pub quick_connect_address: String,
-    /// The submitted parse error (see [`Self::quick_connect_address`]).
-    pub quick_connect_address_error: Option<crate::quick_connect::AddressParseError>,
+    /// Connections the user chose not to save. Each one's profile lives in
+    /// [`Self::profiles`] until it ends and is never written to the store.
+    pub temporary_profiles: std::collections::HashSet<Uuid>,
 
     /// Hosts recently dialled, newest first, capped at
     /// [`crate::quick_connect::RECENT_CAP`].

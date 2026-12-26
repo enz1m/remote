@@ -27,6 +27,9 @@ impl App {
     }
 
     pub(crate) fn view(&self) -> Element<'_, Message> {
+        crate::about::INFO.host(self.about_open, self.main_view(), Message::AppAbout)
+    }
+    fn main_view(&self) -> Element<'_, Message> {
         enzui_iced_widgets::exclusive_focus::exclusive_focus(
             self.transfer_picker.view(view::shell(self)),
         )

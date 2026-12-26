@@ -10,6 +10,11 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
         .selected_profile
         .and_then(|pid| app.profiles.iter().find(|x| x.id == pid));
 
+    // Larger text leaves a narrow window no room for the name and the address;
+    // the page below repeats the address.
+    let text_scale = enzui_iced_theme::text_scale::effective();
+    let address_fits = app.window_width >= text_scale.apply_px(400.0);
+
     let mut bar = enz_title_bar().id("remote-app-window");
     bar = match selected {
         Some(p) if app.has_connected_session(p.id) => bar,
@@ -44,7 +49,7 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
             bar.push(
                 iced::widget::Row::new()
                     .push(name)
-                    .push(iced::widget::container(address).width(Length::Shrink.max(180)))
+                    .push(address_fits.then_some(address))
                     .spacing(app.enz_theme.spacing.sm())
                     .align_y(iced::Alignment::Center)
                     .width(Length::Fill),
@@ -86,6 +91,9 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
         .with_label(crate::l10n::text("remote-keyboard-shortcuts"))
         .with_icon(Icon::named("keyboard")),
     ));
+    actions.push(crate::about::INFO.action(Message::AppAbout(
+        enzui_iced_widgets::about_dialog::AboutAction::Show,
+    )));
     bar.actions(actions, Message::ToggleTitlebarOverflow)
         .action_dismiss(Message::CloseTitlebarOverflow)
         .overflow_open(app.titlebar_overflow_open)
@@ -96,13 +104,6 @@ pub(crate) fn titlebar(app: &App) -> Element<'_, Message> {
 
 pub(crate) fn sidebar_titlebar(app: &App) -> Element<'_, Message> {
     let actions = iced::widget::Row::new()
-        .push(
-            enz_toolbar_icon("zap", Message::QuickConnectOpen)
-                .tooltip(crate::l10n::text("remote-quick-connect"))
-                .aria_label(crate::l10n::text("remote-quick-connect"))
-                .id(quick_connect_button_id())
-                .into_element(),
-        )
         // The import menu's bar reserves room after its trigger; a toolbar
         // icon's box keeps the header's icons on one 32 px pitch.
         .push(
@@ -111,7 +112,7 @@ pub(crate) fn sidebar_titlebar(app: &App) -> Element<'_, Message> {
         )
         .push(
             enz_toolbar_icon("action.add", Message::FormOpenAdd)
-                .tooltip(crate::l10n::text("remote-new-connection"))
+                .tooltip("")
                 .aria_label(crate::l10n::text("remote-new-connection"))
                 .id(add_button_id())
                 .into_element(),

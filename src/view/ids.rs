@@ -5,11 +5,11 @@
 pub const DELETE_CONFIRM_SCOPE: &str = "remote-app-delete-confirm";
 
 // ---------------------------------------------------------------------------
-// Focus-restore targets for the two modal dialogs.
+// Focus-restore targets for the connection form.
 //
 // These ids name the durable invokers focus returns to on dismissal: a row's
-// Edit button (keyed by profile id), the sidebar's New connection button, and the
-// Quick Connect button. `RestoreFocus` probes first, so an invoker that is not
+// Edit button (keyed by profile id) and the sidebar's New connection button.
+// `RestoreFocus` probes first, so an invoker that is not
 // currently rendered is a safe no-op.
 // ---------------------------------------------------------------------------
 
@@ -23,12 +23,6 @@ pub(crate) fn add_button_id() -> iced::advanced::widget::Id {
 /// target of the *edit* form for that profile.
 pub(crate) fn edit_button_id(profile_id: uuid::Uuid) -> iced::advanced::widget::Id {
     iced::advanced::widget::Id::from(format!("remote-app-edit-{profile_id}"))
-}
-
-/// Stable id of the "Quick Connect" button — the invoker and focus-restore
-/// target of the Quick Connect dialog.
-pub(crate) fn quick_connect_button_id() -> iced::advanced::widget::Id {
-    iced::advanced::widget::Id::from("remote-app-quick-connect")
 }
 
 /// Stable id of the selected connection's primary session command, whatever

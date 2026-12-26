@@ -4,6 +4,11 @@ use super::*;
 
 pub const SIDEBAR_TREE_ID_PREFIX: &str = "remote-app-sidebar-tree";
 
+/// Height of a connection row's name line, at the desktop text size.
+fn name_line_height(enz: &EnzTheme) -> f32 {
+    enzui_iced_theme::text_scale::effective().apply_px(enz.sizing.min_hit_target)
+}
+
 pub fn profile_row_body(
     enz: &EnzTheme,
     credentials: &dyn CredentialStore,
@@ -42,7 +47,7 @@ pub fn profile_row_body(
         );
     }
     let name = iced::widget::container(name)
-        .height(enz.sizing.min_hit_target)
+        .height(name_line_height(enz))
         .align_y(iced::Alignment::Center)
         .width(Length::Fill);
     let body = iced::widget::column![name, details]
@@ -146,6 +151,10 @@ pub fn profile_row_trailing(
             .into_element(),
     )
     .padding(iced::Padding::ZERO.right((enz.sizing.min_hit_target - enz.sizing.icon_sm) / 2.0));
+    // The name's line sets the pitch, so the protocol stays level with the host.
+    let button = iced::widget::container(button)
+        .height(name_line_height(enz))
+        .align_y(iced::Alignment::Center);
     iced::widget::container(iced::widget::column![button, protocol].align_x(iced::Alignment::End))
         .padding(
             iced::Padding::ZERO

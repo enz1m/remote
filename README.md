@@ -4,23 +4,16 @@ A native remote connection manager built with [enzUI](https://github.com/enz1m/e
 Work with embedded remote desktops, with saved profiles, folders
 and per-host connection settings.
 
+[Remote on enzim.dev](https://enzim.dev/apps/remote)
+
 <table>
   <tr>
-    <td align="center"><a href="docs/screenshots/basic-light.png"><img src="docs/screenshots/basic-light.png" width="200" alt="Remote — VNC desktop · light"></a><br><sub>VNC desktop · light</sub></td>
-    <td align="center"><a href="docs/screenshots/basic-dark.png"><img src="docs/screenshots/basic-dark.png" width="200" alt="Remote — RDP desktop · dark"></a><br><sub>RDP desktop · dark</sub></td>
-    <td align="center"><a href="docs/screenshots/lavender.png"><img src="docs/screenshots/lavender.png" width="200" alt="Remote — SPICE · connection actions"></a><br><sub>SPICE · connection actions</sub></td>
-    <td align="center"><a href="docs/screenshots/sage.png"><img src="docs/screenshots/sage.png" width="200" alt="Remote — RustDesk desktop"></a><br><sub>RustDesk desktop</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/screenshots/ember.png"><img src="docs/screenshots/ember.png" width="200" alt="Remote — Moonlight desktop"></a><br><sub>Moonlight desktop</sub></td>
-    <td align="center"><a href="docs/screenshots/lagoon.png"><img src="docs/screenshots/lagoon.png" width="200" alt="Remote — SPICE · connection settings"></a><br><sub>SPICE · connection settings</sub></td>
-    <td align="center"><a href="docs/screenshots/precision.png"><img src="docs/screenshots/precision.png" width="200" alt="Remote — VNC · Quick Connect"></a><br><sub>VNC · Quick Connect</sub></td>
-    <td align="center"><a href="docs/screenshots/comfort.png"><img src="docs/screenshots/comfort.png" width="200" alt="Remote — Moonlight · spacious layout"></a><br><sub>Moonlight · spacious layout</sub></td>
+    <td align="center"><a href="docs/screenshots/window-light.png"><img src="docs/screenshots/window-light.png" width="390" alt="Remote showing another desktop, light"></a><br><sub>Light</sub></td>
+    <td align="center"><a href="docs/screenshots/window-dark.png"><img src="docs/screenshots/window-dark.png" width="390" alt="Remote showing another desktop, dark"></a><br><sub>Dark</sub></td>
   </tr>
 </table>
 
-Click a screenshot to enlarge. Screenshots show disposable local Linux desktops
-and test files, with wallpaper from [Unsplash](https://unsplash.com/license).
+Click a screenshot to enlarge. The screenshots show example data.
 
 ## Features
 
@@ -89,7 +82,7 @@ local sound system. The connection's Audio setting disables audio channels;
 there is no separate microphone control.
 
 Moonlight is pinned to the reviewed [Rust wrapper fork](https://github.com/enz1m/enzim-moonlight-common-rust),
-which uses official Moonlight Common-C sources for streaming. Cargo fetches its
+which builds our [Common-C fork](https://github.com/enz1m/enzim-moonlight-common-c) for streaming. Cargo fetches its
 native submodules automatically. IronRDP uses published component crates,
 including session 0.13.0, with no local patches.
 

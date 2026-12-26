@@ -3,6 +3,7 @@ use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::str::FromStr;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use moonlight_common::error::Error;
@@ -96,6 +97,10 @@ impl PinnedClient {
             TcpStream::connect_timeout(&endpoint, Duration::from_secs(5)).map_err(|_| error())?;
         if let Some(control) = &self.control {
             control.adopt(&socket).map_err(|_| error())?;
+            // Cutting off a launch would hide whether the host accepted it.
+            if control.settling.load(Ordering::SeqCst) {
+                control.release();
+            }
         }
         socket
             .set_read_timeout(Some(self.timeout))

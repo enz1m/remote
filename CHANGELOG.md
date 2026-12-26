@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.19 — 2026-12-23
+
+- Connect to a computer from one window, which also asks for a missing user name.
+- Screenshots and exported connections can be saved in the folder you choose.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
+## Unreleased
+
+- Without connections the sidebar no longer repeats the message and button of the page.
+
+## 0.1.18
+
+- Choose About Remote from the menu to see the app version, licence, website and source code.
+
+## 0.1.17
+
+- This update includes enzUI support for clearing search fields and more even borders around full-width content.
+
 ## 0.1.16
 
 - Screen readers can now see and read the app.

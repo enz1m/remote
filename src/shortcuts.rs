@@ -7,7 +7,6 @@ use enzui_iced_core::{ShortcutBinding, dispatch_shortcut_command};
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Command {
     NewConnection,
-    QuickConnect,
     FocusSearch,
     Help,
 }
@@ -19,12 +18,6 @@ pub(crate) fn bindings() -> Vec<ShortcutBinding<Command>> {
             Command::NewConnection,
             'n',
             "remote-new-connection",
-        ),
-        (
-            "remote.quick",
-            Command::QuickConnect,
-            'k',
-            "remote-quick-connect",
         ),
         (
             "remote.search",
@@ -48,7 +41,14 @@ pub(crate) fn bindings() -> Vec<ShortcutBinding<Command>> {
 }
 
 pub(crate) fn dispatch(event: &iced::keyboard::Event) -> Option<Message> {
-    dispatch_shortcut_command(bindings().iter(), event, &()).map(Message::AppCommand)
+    // A second key for the same window, left out of the help.
+    let alias = ShortcutBinding::new(
+        "remote.new.alias",
+        Command::NewConnection,
+        Shortcut::new(Modifier::CTRL, 'k'),
+    );
+    dispatch_shortcut_command(bindings().iter().chain([&alias]), event, &())
+        .map(Message::AppCommand)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

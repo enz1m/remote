@@ -1,6 +1,7 @@
 //! Reducer arms batch 2: browser progress through form quality.
 
 use super::*;
+use crate::form::TypeSearch;
 
 impl App {
     pub(crate) fn reduce2_clipboard_to_session_46(
@@ -72,7 +73,11 @@ impl App {
 
     pub(crate) fn reduce2_form_host_changed_52(&mut self, v: String) -> Task<Message> {
         if let Some(f) = self.form.as_mut() {
-            f.host = v;
+            if f.new.is_some() {
+                f.type_address(v, |protocol| self.backends.available(protocol));
+            } else {
+                f.host = v;
+            }
         }
 
         Task::none()
@@ -83,6 +88,12 @@ impl App {
             // Stored verbatim, including "" and "0", so typed text is never discarded.
             f.port = v;
             f.port_touched = true;
+            // Whatever answered did so on another port.
+            if let Some(new) = f.new.as_mut()
+                && matches!(new.search, TypeSearch::Looking(_) | TypeSearch::Nothing)
+            {
+                new.search = TypeSearch::Idle;
+            }
         }
 
         Task::none()
@@ -100,6 +111,10 @@ impl App {
         }
         if let Some(f) = self.form.as_mut() {
             f.pick_protocol(protocol);
+            if let Some(new) = f.new.as_mut() {
+                new.picked = true;
+                new.search = TypeSearch::Idle;
+            }
         }
 
         Task::none()
@@ -108,6 +123,9 @@ impl App {
     pub(crate) fn reduce2_form_username_changed_55(&mut self, v: String) -> Task<Message> {
         if let Some(f) = self.form.as_mut() {
             f.username = v;
+            if let Some(new) = f.new.as_mut() {
+                new.username_missing = false;
+            }
         }
 
         Task::none()
@@ -190,7 +208,7 @@ impl App {
     }
 
     pub(crate) fn reduce2_form_save_65(&mut self) -> Task<Message> {
-        self.save_form()
+        self.save_form(false)
     }
 
     pub(crate) fn reduce2_form_cancel_66(&mut self) -> Task<Message> {
