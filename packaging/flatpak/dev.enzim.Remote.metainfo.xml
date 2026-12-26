@@ -26,6 +26,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.21" date="2026-12-26">
+      <description><p>In full screen, the app reaches every edge of the screen.</p></description>
+    </release>
     <release version="0.1.20" date="2026-12-26">
       <description><p>Streaming goes on after a lost audio packet. Connect again right after cancelling a connection.</p></description>
     </release>

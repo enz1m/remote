@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.21 — 2026-12-26
+
+- In full screen, the app reaches every edge of the screen.
+
 ## 0.1.20 — 2026-12-26
 
 - Streaming goes on after a lost audio packet.

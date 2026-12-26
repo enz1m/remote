@@ -129,8 +129,8 @@
         },
         {
           "type": "archive",
-          "url": "https://github.com/enz1m/remote/releases/download/v0.1.20/remote-cargo-vendor-0.1.20.tar.xz",
-          "sha256": "6025857abb16fc79613978356f83c081f5316442b756159743ed24533d6e42f9",
+          "url": "https://github.com/enz1m/remote/releases/download/v0.1.21/remote-cargo-vendor-0.1.21.tar.xz",
+          "sha256": "4697842ff0de227d9e753dc3daa737c186282d147df66d24584e02a16f78bc5f",
           "strip-components": 1
         },
         {
