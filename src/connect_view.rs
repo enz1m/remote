@@ -196,7 +196,20 @@ fn status<'a>(app: &'a App, form: &ConnectionForm, new: &NewConnection) -> Eleme
             ),
         ),
         _ if form.has_tunnel() => (None, TextTone::Muted, text("remote-type-tunnel")),
-        _ => (None, TextTone::Muted, text("remote-type-hint")),
+        _ => (
+            None,
+            TextTone::Muted,
+            with(
+                "remote-type-hint",
+                "types",
+                app.backends
+                    .choices()
+                    .iter()
+                    .map(|protocol| protocol.label())
+                    .collect::<Vec<_>>()
+                    .join(", "),
+            ),
+        ),
     };
     let mut parts = Vec::from_iter(icon);
     parts.push(
