@@ -12,6 +12,7 @@
   "finish-args": [
     "--socket=wayland",
     "--talk-name=org.a11y.Bus",
+    "--system-talk-name=org.freedesktop.Avahi",
     "--device=dri",
     "--share=network",
     "--socket=pulseaudio",
