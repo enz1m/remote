@@ -58,6 +58,7 @@ remote-address-placeholder = नाम या पता
 remote-retry-endpoint = { $endpoint } सहेजने का पुनः प्रयास करें
 remote-forget-endpoint = { $endpoint } को भूल जाओ
 remote-address-empty = कोई नाम या पता डालें।
+remote-address-invalid = मान्य कंप्यूटर नाम या आईपी पता डालें।
 remote-address-scheme-error = "{ $scheme }" कोई कनेक्शन योजना नहीं है.
 remote-address-port-error = "{ $port }" वैध पोर्ट नंबर नहीं है.
 remote-just-now = बस अब

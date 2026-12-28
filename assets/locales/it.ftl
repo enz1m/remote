@@ -58,6 +58,7 @@ remote-address-placeholder = Nome o indirizzo
 remote-retry-endpoint = Riprova a salvare { $endpoint }
 remote-forget-endpoint = Dimentica { $endpoint }
 remote-address-empty = Inserisci un nome o un indirizzo.
+remote-address-invalid = Inserisci un nome del computer o un indirizzo IP valido.
 remote-address-scheme-error = «{ $scheme }» non è uno schema di connessione.
 remote-address-port-error = «{ $port }» non è un numero di porta valido.
 remote-just-now = proprio ora

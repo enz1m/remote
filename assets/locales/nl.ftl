@@ -58,6 +58,7 @@ remote-address-placeholder = Naam of adres
 remote-retry-endpoint = Opnieuw proberen { $endpoint } op te slaan
 remote-forget-endpoint = { $endpoint } vergeten
 remote-address-empty = Voer een naam of een adres in.
+remote-address-invalid = Voer een geldige computernaam of een geldig IP-adres in.
 remote-address-scheme-error = ‘{ $scheme }’ is geen verbindingsschema.
 remote-address-port-error = ‘{ $port }’ is geen geldig poortnummer.
 remote-just-now = zojuist

@@ -58,6 +58,7 @@ remote-address-placeholder = Nama atau alamat
 remote-retry-endpoint = Coba lagi simpan { $endpoint }
 remote-forget-endpoint = Lupakan { $endpoint }
 remote-address-empty = Masukkan nama atau alamat.
+remote-address-invalid = Masukkan nama komputer atau alamat IP yang valid.
 remote-address-scheme-error = "{ $scheme }" bukan skema koneksi.
 remote-address-port-error = "{ $port }" bukan nomor port yang valid.
 remote-just-now = baru saja

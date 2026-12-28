@@ -58,6 +58,7 @@ remote-address-placeholder = 名称或地址
 remote-retry-endpoint = 重试保存 { $endpoint }
 remote-forget-endpoint = 忘记 { $endpoint }
 remote-address-empty = 请输入名称或地址。
+remote-address-invalid = 请输入有效的计算机名称或 IP 地址。
 remote-address-scheme-error = “{ $scheme }”不是连接协议。
 remote-address-port-error = “{ $port }”不是有效的端口号。
 remote-just-now = 刚刚

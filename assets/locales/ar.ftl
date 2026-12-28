@@ -58,6 +58,7 @@ remote-address-placeholder = المضيف أو المضيف:المنفذ
 remote-retry-endpoint = إعادة محاولة حفظ { $endpoint }
 remote-forget-endpoint = نسيان { $endpoint }
 remote-address-empty = أدخل مضيفًا أو مضيف:منفذ أو URI للاتصال.
+remote-address-invalid = أدخل اسم كمبيوتر أو عنوان IP صالحًا.
 remote-address-scheme-error = «{ $scheme }» ليس مخطط اتصال.
 remote-address-port-error = «{ $port }» ليس رقم منفذ صالحًا.
 remote-just-now = الآن

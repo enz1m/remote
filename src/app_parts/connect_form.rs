@@ -20,6 +20,12 @@ impl App {
         if !form.type_known() {
             return self.find_connection_type(true);
         }
+        if let Err(error) = parse_address(&form.host) {
+            if let Some(new) = self.form.as_mut().and_then(|form| form.new.as_mut()) {
+                new.search = TypeSearch::Invalid(error);
+            }
+            return Task::none();
+        }
         let save = new.save;
         // The address can carry the user name, so look at the settled form.
         let Some(draft) = form.settled() else {

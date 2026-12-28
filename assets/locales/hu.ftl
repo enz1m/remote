@@ -58,6 +58,7 @@ remote-address-placeholder = Név vagy cím
 remote-retry-endpoint = Mentés újrapróbálása: { $endpoint }
 remote-forget-endpoint = Elfelejtés: { $endpoint }
 remote-address-empty = Adjon meg egy nevet vagy címet.
+remote-address-invalid = Adj meg érvényes számítógépnevet vagy IP-címet.
 remote-address-scheme-error = A(z) „{ $scheme }” nem kapcsolati séma.
 remote-address-port-error = A(z) „{ $port }” nem érvényes portszám.
 remote-just-now = épp most

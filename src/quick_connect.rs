@@ -221,6 +221,7 @@ pub struct ParsedAddress {
 pub enum AddressParseError {
     /// Nothing was typed, or a port or user name stands without a host.
     EmptyHost,
+    BadHost,
     UnsupportedScheme(String),
     BadPort(String),
 }
@@ -229,6 +230,7 @@ impl AddressParseError {
     pub fn inline_error(&self) -> String {
         match self {
             Self::EmptyHost => crate::l10n::text("remote-address-empty"),
+            Self::BadHost => crate::l10n::text("remote-address-invalid"),
             Self::UnsupportedScheme(s) => {
                 crate::l10n::with("remote-address-scheme-error", "scheme", s)
             }
@@ -258,11 +260,29 @@ pub fn parse_address(input: &str) -> Result<ParsedAddress, AddressParseError> {
     if host.is_empty() {
         return Err(AddressParseError::EmptyHost);
     }
-    if protocol.is_none()
-        && host.len() >= RUSTDESK_ID_DIGITS
-        && host.bytes().all(|byte| byte.is_ascii_digit())
+    let rustdesk_id = host.len() >= RUSTDESK_ID_DIGITS && host.bytes().all(|b| b.is_ascii_digit());
+    if rustdesk_id {
+        protocol = protocol.or(Some(Protocol::RustDesk));
+    } else if host.contains(':') {
+        if host.parse::<std::net::Ipv6Addr>().is_err()
+            && !host.split_once('%').is_some_and(|(address, scope)| {
+                address.parse::<std::net::Ipv6Addr>().is_ok()
+                    && !scope.is_empty()
+                    && scope
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+            })
+        {
+            return Err(AddressParseError::BadHost);
+        }
+    } else if !matches!(
+        url::Host::parse(host),
+        Ok(url::Host::Domain(_) | url::Host::Ipv4(_))
+    ) || host
+        .chars()
+        .any(|c| c.is_whitespace() || c.is_control() || matches!(c, '%' | '@'))
     {
-        protocol = Some(Protocol::RustDesk);
+        return Err(AddressParseError::BadHost);
     }
     Ok(ParsedAddress {
         protocol,
@@ -274,11 +294,18 @@ pub fn parse_address(input: &str) -> Result<ParsedAddress, AddressParseError> {
 
 fn split_host_port(text: &str) -> Result<(&str, Option<u16>), AddressParseError> {
     let text = text.trim();
-    if text.parse::<std::net::Ipv6Addr>().is_ok() {
+    if text.parse::<std::net::Ipv6Addr>().is_ok()
+        || text
+            .split_once('%')
+            .is_some_and(|(address, _)| address.parse::<std::net::Ipv6Addr>().is_ok())
+    {
         return Ok((text, None));
     }
     let (host, port) = if let Some(rest) = text.strip_prefix('[') {
-        let (host, tail) = rest.split_once(']').ok_or(AddressParseError::EmptyHost)?;
+        let (host, tail) = rest.split_once(']').ok_or(AddressParseError::BadHost)?;
+        if !host.contains(':') {
+            return Err(AddressParseError::BadHost);
+        }
         if tail.is_empty() {
             return Ok((host, None));
         }
@@ -295,5 +322,35 @@ fn split_host_port(text: &str) -> Result<(&str, Option<u16>), AddressParseError>
     match port.parse() {
         Ok(port) => Ok((host, Some(port))),
         Err(_) => Err(AddressParseError::BadPort(port.to_owned())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn addresses_accept_names_and_ip_literals_but_refuse_malformed_hosts() {
+        for (typed, host, port) in [
+            ("office-pc", "office-pc", None),
+            ("office-pc.local:3389", "office-pc.local", Some(3389)),
+            ("192.168.1.20", "192.168.1.20", None),
+            ("2001:db8::1", "2001:db8::1", None),
+            ("[2001:db8::1]", "2001:db8::1", None),
+            ("[2001:db8::1]:5900", "2001:db8::1", Some(5900)),
+            ("fe80::1%eth0", "fe80::1%eth0", None),
+            ("42949672960", "42949672960", None),
+        ] {
+            let parsed = parse_address(typed).unwrap();
+            assert_eq!((parsed.host.as_str(), parsed.port), (host, port));
+        }
+        for typed in [
+            "invalid host name",
+            "bad[host",
+            "[office-pc]",
+            "[2001:db8::1",
+        ] {
+            assert_eq!(parse_address(typed), Err(AddressParseError::BadHost));
+        }
     }
 }

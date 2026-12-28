@@ -58,6 +58,7 @@ remote-address-placeholder = 名前またはアドレス
 remote-retry-endpoint = { $endpoint } の保存を再試行してください
 remote-forget-endpoint = { $endpoint }のことは忘れてください
 remote-address-empty = 名前またはアドレスを入力してください。
+remote-address-invalid = 有効なコンピューター名またはIPアドレスを入力してください。
 remote-address-scheme-error = 「{ $scheme }」は接続スキームではありません。
 remote-address-port-error = 「{ $port }」は有効なポート番号ではありません。
 remote-just-now = ちょうど今

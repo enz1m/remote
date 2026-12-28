@@ -58,6 +58,7 @@ remote-address-placeholder = নাম বা ঠিকানা
 remote-retry-endpoint = { $endpoint } সংরক্ষণ করার পুনরায় চেষ্টা করুন
 remote-forget-endpoint = ভুলে যান { $endpoint }
 remote-address-empty = একটি নাম বা ঠিকানা দিন।
+remote-address-invalid = কম্পিউটারের নাম বা আইপি ঠিকানাটি সঠিক নয়।
 remote-address-scheme-error = "{ $scheme }" একটি সংযোগ স্কিম নয়৷
 remote-address-port-error = "{ $port }" একটি বৈধ পোর্ট নম্বর নয়৷
 remote-just-now = এইমাত্র

@@ -58,6 +58,7 @@ remote-address-placeholder = Namn eller adress
 remote-retry-endpoint = Försök spara { $endpoint } igen
 remote-forget-endpoint = Glöm { $endpoint }
 remote-address-empty = Ange ett namn eller en adress.
+remote-address-invalid = Ange ett giltigt datornamn eller en giltig IP-adress.
 remote-address-scheme-error = ”{ $scheme }” är inget anslutningsschema.
 remote-address-port-error = ”{ $port }” är inget giltigt portnummer.
 remote-just-now = nyss
