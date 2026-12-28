@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.22 — 2026-12-28
+
+- See the available connection types when adding a connection.
+
 ## 0.1.21 — 2026-12-26
 
 - In full screen, the app reaches every edge of the screen.
