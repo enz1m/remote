@@ -268,6 +268,38 @@ impl App {
         self.drive_session(pid)
     }
 
+    /// Pin the certificate the failed surface shows and dial again.
+    pub(crate) fn trust_session_certificate(&mut self, pid: Uuid) -> Task<Message> {
+        let Some(session) = self.sessions.iter_mut().find(|s| s.profile_id == pid) else {
+            return Task::none();
+        };
+        let Some(ConnectFailure::UnknownCertificate(certificate)) = session.failure else {
+            return Task::none();
+        };
+        let Some(profile) = self.profiles.iter_mut().find(|p| p.id == pid) else {
+            return Task::none();
+        };
+        // The certificate belongs to the computer that was dialled.
+        if session.status != SessionStatus::Error
+            || session.profile_snapshot.dial_identity() != profile.dial_identity()
+        {
+            return Task::none();
+        }
+        let mut trusted = profile.clone();
+        crate::rfb::policy::pin(&mut trusted, certificate);
+        if !self.temporary_profiles.contains(&pid) && !self.settle_profile_write(&trusted) {
+            return Task::none();
+        }
+        if let Some(profile) = self.profiles.iter_mut().find(|p| p.id == pid) {
+            *profile = trusted.clone();
+        }
+        // Keeps the typed password, which a changed connection would drop.
+        if let Some(session) = self.sessions.iter_mut().find(|s| s.profile_id == pid) {
+            session.profile_snapshot = trusted;
+        }
+        self.drive_session(pid)
+    }
+
     fn dispatch_dial(
         &mut self,
         pid: Uuid,

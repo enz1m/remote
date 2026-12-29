@@ -449,6 +449,7 @@ pub(super) fn open_on_with_password(
         dial.cancel_flag(),
         password,
         tls,
+        super::policy::plaintext_refusal(profile, destination.exposure),
     );
     dial.release();
     let established = established?;

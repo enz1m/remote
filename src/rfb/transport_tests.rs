@@ -26,11 +26,6 @@ fn required_tls_never_selects_plaintext_even_with_saved_plaintext_consent() {
         _ => panic!("required TLS must refuse a plaintext-only host"),
     }
     assert_eq!(server.observed().security_choice, None);
-    profile.host = "192.0.2.1".into();
-    profile.extra.remove(policy::ACK_KEY);
-    assert!(policy::admit(&profile, &["192.0.2.1:5900".parse().unwrap()]).is_ok());
-    profile.extra.remove(policy::TLS_KEY);
-    assert!(policy::admit(&profile, &["192.0.2.1:5900".parse().unwrap()]).is_err());
 }
 
 #[test]
@@ -85,7 +80,7 @@ fn every_refusable_handshake_is_a_typed_failure_and_never_connects() {
             script: vec![
                 Step::Version,
                 Step::ExpectVersion,
-                Step::Security(vec![18, 19]),
+                Step::Security(vec![18, 30]),
             ],
             expect: |f| {
                 matches!(

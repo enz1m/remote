@@ -34,14 +34,15 @@ hostname through the tunnel. A failed SSH route never falls back to direct acces
 Optional local, remote and dynamic TCP forwarding rules share the route's lifetime.
 Moonlight requires UDP and therefore needs a VPN rather than ordinary SSH forwarding.
 
-To connect to enzimOS desktop sharing, enable **Require verified TLS (VeNCrypt)**
-in the VNC profile's **Connection options**. Copy the SHA-256 **Certificate
-fingerprint** from the sharing host's trusted display. Enter the host's sharing
-username and password under **Credentials**. Remote stores the password in the
-system keyring. A blank fingerprint uses the system certificate authorities and
-checks the hostname. If the address or port changes, clear the fingerprint or
-confirm the fingerprint on the host and enter it again. Remote sends credentials
-only after verifying the TLS connection.
+To connect to enzimOS desktop sharing, enter the computer's address and its
+sharing password. The username can stay empty. The first time, Remote shows the
+SHA-256 fingerprint of the computer's certificate. Compare it with the one under
+**Desktop sharing** in that computer's Settings, then choose **Trust and
+connect**. Remote sends the password only after that, and refuses the computer if
+its certificate changes later. VeNCrypt is used whenever a host offers it with a
+certificate. **Require verified TLS (VeNCrypt)** refuses any other connection.
+With a blank fingerprint, a certificate from a system certificate authority that
+matches the hostname is accepted without asking.
 
 Primary contracts and releases:
 

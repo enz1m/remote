@@ -26,8 +26,8 @@ fn loopback_needs_no_consent_and_the_network_needs_the_exact_value() {
 
     let lan = profile("192.168.2.86");
     assert_eq!(
-        admit(&lan, &[v4(192, 168, 2, 86)]),
-        Err(PolicyRefusal::PlaintextNotAcknowledged {
+        plaintext_refusal(&lan, Exposure::Network),
+        Some(PolicyRefusal::PlaintextNotAcknowledged {
             host: "192.168.2.86".to_string(),
         }),
         "a fresh profile must not reach a routable host in plaintext",
@@ -37,7 +37,7 @@ fn loopback_needs_no_consent_and_the_network_needs_the_exact_value() {
         let mut nearly = profile("192.168.2.86");
         nearly.extra.insert(ACK_KEY.to_string(), value.to_string());
         assert!(
-            admit(&nearly, &[v4(192, 168, 2, 86)]).is_err(),
+            plaintext_refusal(&nearly, Exposure::Network).is_some(),
             "{value:?} is not the acknowledgement value and must not admit a plaintext connection",
         );
     }
@@ -47,13 +47,8 @@ fn loopback_needs_no_consent_and_the_network_needs_the_exact_value() {
     acked
         .extra
         .insert(ACK_KEY.to_string(), ACK_VALUE.to_string());
-    assert_eq!(
-        admit(&acked, &[v4(192, 168, 2, 86)]),
-        Ok(Destination {
-            address: v4(192, 168, 2, 86),
-            exposure: Exposure::Network,
-        }),
-    );
+    assert_eq!(plaintext_refusal(&acked, Exposure::Network), None);
+    assert_eq!(plaintext_refusal(&p, Exposure::Loopback), None);
 }
 
 #[test]
@@ -66,9 +61,9 @@ fn a_mixed_resolution_is_treated_as_network_exposure() {
         Some(Exposure::Network),
         "one routable answer is enough to make the destination exposed",
     );
-    assert!(
-        admit(&p, &mixed).is_err(),
-        "…and therefore refused without an acknowledgement",
+    assert_eq!(
+        admit(&p, &mixed).map(|destination| destination.exposure),
+        Ok(Exposure::Network),
     );
 
     let reversed = [v4(10, 0, 0, 5), v4(127, 0, 0, 1)];

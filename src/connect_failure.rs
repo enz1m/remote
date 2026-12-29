@@ -31,6 +31,8 @@ pub enum ConnectFailure {
     TimedOut,
     /// The encrypted channel or its certificate could not be verified.
     SecureChannel,
+    /// The certificate, by SHA-256, waits for the user to trust it.
+    UnknownCertificate([u8; 32]),
     /// The remote computer closed the connection during setup.
     Closed,
     /// The remote computer requires a method this build does not perform.
@@ -46,6 +48,9 @@ impl ConnectFailure {
     pub fn from_protocol_error(error: &ProtocolError) -> Self {
         match error {
             ProtocolError::PasswordRequired(_) => Self::PasswordNeeded,
+            ProtocolError::UnknownCertificate(certificate) => {
+                Self::UnknownCertificate(*certificate)
+            }
             ProtocolError::NotSupported(_) => Self::Unsupported,
             ProtocolError::Refused(_) => Self::Declined,
             ProtocolError::Auth(text) => {
@@ -157,6 +162,7 @@ impl ConnectFailure {
             Self::Unreachable => "unreachable",
             Self::TimedOut => "timed-out",
             Self::SecureChannel => "secure-channel",
+            Self::UnknownCertificate(_) => "unknown-certificate",
             Self::Closed => "closed",
             Self::Unsupported => "unsupported",
             Self::Declined => "declined",

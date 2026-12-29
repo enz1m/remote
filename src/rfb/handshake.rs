@@ -54,6 +54,8 @@ pub enum RfbFailure {
     /// The handshake budget expired.
     Timeout,
     Tls(String),
+    /// The host's certificate is neither pinned nor vouched for by an authority.
+    UnknownCertificate(policy::Fingerprint),
     /// The session was cancelled while connecting, or retired before the
     /// connection it opened could be registered.
     Cancelled,
@@ -78,6 +80,7 @@ impl std::fmt::Display for RfbFailure {
             Self::Io { phase, reason } => write!(f, "{phase}: {reason}"),
             Self::Wire(e) => write!(f, "{e}"),
             Self::Tls(reason) => write!(f, "VNC TLS: {reason}"),
+            Self::UnknownCertificate(_) => write!(f, "VNC TLS: the certificate is not known"),
             Self::Timeout => write!(f, "the server did not finish the VNC handshake in time"),
             Self::Cancelled => write!(f, "cancelled"),
             Self::AdmissionClosed => write!(
@@ -92,6 +95,12 @@ impl std::fmt::Display for RfbFailure {
                 write!(f, "{} {}", t.label(), super::SECURITY_UNSUPPORTED)
             }
         }
+    }
+}
+
+impl From<&'static str> for RfbFailure {
+    fn from(reason: &'static str) -> Self {
+        Self::Tls(reason.into())
     }
 }
 
@@ -112,6 +121,9 @@ impl RfbFailure {
         match &self {
             Self::SecurityUnsupported(wire::SecurityType::VncAuth) => {
                 ProtocolError::PasswordRequired(self.to_string())
+            }
+            Self::UnknownCertificate(fingerprint) => {
+                ProtocolError::UnknownCertificate(*fingerprint)
             }
             Self::Tls(_)
             | Self::SecurityUnsupported(_)
@@ -293,17 +305,19 @@ pub fn resolve(profile: &ConnectionProfile) -> Result<Destination, RfbFailure> {
     policy::admit(profile, &addresses).map_err(RfbFailure::Policy)
 }
 
+/// The username enzimOS desktop sharing expects from every viewer.
+const SHARING_USERNAME: &str = "enzimos";
+
 pub(super) struct VerifiedTls<'a> {
+    /// The profile allows nothing but verified TLS.
+    required: bool,
     host: &'a str,
     fingerprint: Option<policy::Fingerprint>,
     username: &'a str,
 }
 
 impl<'a> VerifiedTls<'a> {
-    pub(super) fn for_profile(profile: &'a ConnectionProfile) -> Result<Option<Self>, RfbFailure> {
-        if !policy::requires_tls(profile) {
-            return Ok(None);
-        }
+    pub(super) fn for_profile(profile: &'a ConnectionProfile) -> Result<Self, RfbFailure> {
         let fingerprint = profile
             .extra
             .get(policy::FINGERPRINT_KEY)
@@ -313,11 +327,12 @@ impl<'a> VerifiedTls<'a> {
                 })
             })
             .transpose()?;
-        Ok(Some(Self {
+        Ok(Self {
+            required: policy::requires_tls(profile),
             host: &profile.host,
             fingerprint,
             username: &profile.username,
-        }))
+        })
     }
 }
 
@@ -325,6 +340,7 @@ fn negotiate_vencrypt(
     io: &mut Deadlined<'_>,
     tls: VerifiedTls<'_>,
     password: Option<&str>,
+    plaintext: Option<policy::PolicyRefusal>,
 ) -> Result<u32, RfbFailure> {
     let mut version = [0; 2];
     io.read_exact(&mut version, "reading VeNCrypt version")?;
@@ -346,7 +362,12 @@ fn negotiate_vencrypt(
         supported.push(u32::from_be_bytes(subtype));
     }
 
-    let plain = password.filter(|password| !password.is_empty() && !tls.username.is_empty());
+    let username = if tls.username.is_empty() && !supported.contains(&X509_VNC) {
+        SHARING_USERNAME
+    } else {
+        tls.username
+    };
+    let plain = password.filter(|password| !password.is_empty() && !username.is_empty());
     let selected = if plain.is_some() && supported.contains(&X509_PLAIN) {
         X509_PLAIN
     } else if password.is_some() && supported.contains(&X509_VNC) {
@@ -354,9 +375,9 @@ fn negotiate_vencrypt(
     } else if supported.contains(&X509_NONE) {
         X509_NONE
     } else if supported.contains(&X509_PLAIN) {
-        return Err(RfbFailure::Tls(
-            "The host requires a VNC sharing username and password. Enter them in the connection’s credentials.".into(),
-        ));
+        return Err(RfbFailure::SecurityUnsupported(wire::SecurityType::VncAuth));
+    } else if let Some(refusal) = plaintext.filter(|_| !tls.required) {
+        return Err(RfbFailure::Policy(refusal));
     } else {
         return Err(RfbFailure::Tls(
             "The host must offer X509Plain, X509Vnc or X509None".into(),
@@ -371,10 +392,9 @@ fn negotiate_vencrypt(
         ));
     }
     io.stream
-        .enable_tls(tls.host, tls.fingerprint, io.deadline)
-        .map_err(|error| RfbFailure::Tls(error.into()))?;
+        .enable_tls(tls.host, tls.fingerprint, io.deadline)?;
     if let Some(password) = plain.filter(|_| selected == X509_PLAIN) {
-        write_plain_credentials(io, tls.username, password)?;
+        write_plain_credentials(io, username, password)?;
     }
     Ok(selected)
 }
@@ -416,14 +436,15 @@ fn write_plain_credentials(
 ///    whose name length is checked before the name is read;
 /// 8. `SetPixelFormat`, `SetEncodings`, and the first full framebuffer request.
 ///
-/// The plaintext policy is not re-decided here; [`resolve`] already admitted the
-/// destination.
+/// `plaintext` is why the session may not be unencrypted. Encryption is then
+/// used if the host offers it, as it is when the host offers nothing else.
 pub(super) fn negotiate(
     stream: &mut super::io::Stream,
     destination: Destination,
     cancelled: &AtomicBool,
     password: Option<&str>,
-    tls: Option<VerifiedTls<'_>>,
+    tls: VerifiedTls<'_>,
+    plaintext: Option<policy::PolicyRefusal>,
 ) -> Result<Handshake, RfbFailure> {
     let mut io = Deadlined::new(stream, cancelled)?;
 
@@ -438,8 +459,17 @@ pub(super) fn negotiate(
     if !offered.is_empty() {
         io.read_exact(&mut offered, "reading the security types")?;
     }
+    let encrypts = offered.contains(&VENCRYPT);
+    let only_encrypts = encrypts && !offered.iter().any(|kind| matches!(kind, 1 | 2));
+    let tls = (tls.required || only_encrypts || (encrypts && plaintext.is_some())).then_some(tls);
+    if tls.is_none()
+        && !offered.is_empty()
+        && let Some(refusal) = plaintext
+    {
+        return Err(RfbFailure::Policy(refusal));
+    }
     let chosen = match if tls.is_some() {
-        if !offered.contains(&VENCRYPT) {
+        if !encrypts {
             return Err(RfbFailure::Tls("The host does not offer required VeNCrypt security; plaintext downgrade was refused".into()));
         }
         Ok(wire::SecurityType::Other(VENCRYPT))
@@ -471,7 +501,7 @@ pub(super) fn negotiate(
     io.write_all(&[chosen.number()], "choosing a security type")?;
 
     let subtype = tls
-        .map(|tls| negotiate_vencrypt(&mut io, tls, password))
+        .map(|tls| negotiate_vencrypt(&mut io, tls, password, plaintext))
         .transpose()?;
     let vnc_auth = subtype == Some(X509_VNC) || chosen == wire::SecurityType::VncAuth;
     if vnc_auth {

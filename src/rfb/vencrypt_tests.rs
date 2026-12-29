@@ -11,7 +11,7 @@ use openssl::x509::{X509, X509NameBuilder};
 
 use super::backend::{self, DialHandle};
 use super::handshake::RfbFailure;
-use super::policy::{FINGERPRINT_KEY, TLS_KEY};
+use super::policy::{FINGERPRINT_KEY, TLS_KEY, parse_fingerprint, pin};
 use super::server_fixture::FIXTURE_TIMEOUT;
 use super::wire;
 use crate::model::{ConnectionProfile, Protocol};
@@ -144,15 +144,23 @@ fn a_certificate_mismatch_prevents_credentials_even_after_the_tls_handshake() {
 }
 
 #[test]
-fn without_a_pin_the_system_trust_check_rejects_the_self_signed_certificate() {
-    let (server, _) = tls_identity();
-    let (profile, thread) = start_server(262, move |socket| {
-        assert!(server.accept(accept_x509_plain(socket)).is_err());
+fn an_unknown_certificate_is_reported_before_credentials_and_can_then_be_pinned() {
+    let (server, fingerprint) = tls_identity();
+    let (mut profile, thread) = start_server(262, move |socket| {
+        assert_no_application_data(server.accept(accept_x509_plain(socket)).unwrap());
     });
     let error = backend::open_on_with_password(&profile, 1, &DialHandle::new(), Some(PASSWORD))
         .unwrap_err();
-    assert!(matches!(error, RfbFailure::Tls(reason) if reason.contains("trusted CA")));
+    let RfbFailure::UnknownCertificate(certificate) = error else {
+        panic!("{error:?}");
+    };
+    assert_eq!(parse_fingerprint(&fingerprint), Some(certificate));
     thread.join().unwrap();
+    pin(&mut profile, certificate);
+    assert_eq!(
+        parse_fingerprint(&profile.extra[FINGERPRINT_KEY]),
+        Some(certificate)
+    );
 }
 
 #[test]

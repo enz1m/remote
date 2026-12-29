@@ -5,8 +5,9 @@ use std::time::{Duration, Instant};
 
 use openssl::hash::MessageDigest;
 use openssl::ssl::{SslConnector, SslMethod, SslStream, SslVerifyMode, SslVersion};
-use openssl::x509::{X509, store::X509StoreBuilder};
+use openssl::x509::{X509, X509VerifyResult, store::X509StoreBuilder};
 
+use super::handshake::RfbFailure;
 use super::policy::Fingerprint;
 
 pub(super) enum Stream {
@@ -100,9 +101,9 @@ impl Stream {
         host: &str,
         fingerprint: Option<Fingerprint>,
         deadline: Instant,
-    ) -> Result<(), &'static str> {
+    ) -> Result<(), RfbFailure> {
         let Self::Plain(tcp) = self else {
-            return Err("VNC attempted to negotiate TLS twice");
+            return Err("VNC attempted to negotiate TLS twice".into());
         };
         let mut connector =
             SslConnector::builder(SslMethod::tls_client()).map_err(|_| "VNC TLS is unavailable")?;
@@ -125,9 +126,10 @@ impl Stream {
             .build()
             .configure()
             .map_err(|_| "VNC TLS is unavailable")?;
+        // Both checks run after the handshake, where the certificate can be shown.
+        config.set_verify(SslVerifyMode::NONE);
         if fingerprint.is_some() {
             config.set_verify_hostname(false);
-            config.set_verify(SslVerifyMode::NONE);
         }
         let socket = DeadlineSocket {
             tcp: tcp
@@ -137,23 +139,24 @@ impl Stream {
         };
         let mut stream = config
             .connect(host.trim_matches(['[', ']']), socket)
-            .map_err(|_| {
-                if fingerprint.is_some() {
-                    "The TLS handshake did not complete"
-                } else {
-                    "The TLS handshake failed; use the certificate hostname and a trusted CA"
-                }
-            })?;
-        // Only publish the TLS stream after the exact leaf certificate matches the configured pin.
-        if let Some(expected) = fingerprint {
-            let actual = stream
-                .ssl()
-                .peer_certificate()
-                .and_then(|cert| cert.digest(MessageDigest::sha256()).ok())
-                .ok_or("The host did not present a verifiable certificate")?;
-            if actual.as_ref() != expected {
-                return Err("The host certificate does not match the saved SHA-256 fingerprint");
+            .map_err(|_| "The TLS handshake did not complete")?;
+        // Only publish the TLS stream once its certificate is trusted.
+        let actual: Fingerprint = stream
+            .ssl()
+            .peer_certificate()
+            .and_then(|cert| cert.digest(MessageDigest::sha256()).ok())
+            .and_then(|digest| digest.as_ref().try_into().ok())
+            .ok_or("The host did not present a verifiable certificate")?;
+        match fingerprint {
+            Some(expected) if actual != expected => {
+                return Err(
+                    "The host certificate does not match the saved SHA-256 fingerprint".into(),
+                );
             }
+            None if stream.ssl().verify_result() != X509VerifyResult::OK => {
+                return Err(RfbFailure::UnknownCertificate(actual));
+            }
+            _ => {}
         }
         stream.get_mut().deadline = None;
         *self = Self::Tls {

@@ -477,6 +477,7 @@ impl App {
                 }
             }
             Message::SessionPasswordSubmit(pid) => return self.submit_session_password(pid),
+            Message::SessionTrustCertificate(pid) => return self.trust_session_certificate(pid),
             Message::SessionFailureDetails(pid, open) => {
                 if let Some(session) = self.sessions.iter_mut().find(|s| s.profile_id == pid) {
                     session.failure_details = open;

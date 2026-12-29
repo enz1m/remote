@@ -234,12 +234,7 @@ fn status<'a>(app: &'a App, form: &ConnectionForm, new: &NewConnection) -> Eleme
 fn username(form: &ConnectionForm, known: bool) -> Element<'_, Message> {
     // Types without user names keep the field in place, so the window does not
     // jump when the computer answers.
-    let unused = known
-        && match form.protocol {
-            Protocol::Vnc => !form.vnc_tls,
-            Protocol::Spice | Protocol::Moonlight => true,
-            _ => false,
-        };
+    let unused = known && matches!(form.protocol, Protocol::Spice | Protocol::Moonlight);
     let missing = known
         && form.protocol == Protocol::Rdp
         && form.new.as_ref().is_some_and(|new| new.username_missing);

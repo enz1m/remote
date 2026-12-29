@@ -558,6 +558,33 @@ fn failure_controls<'a>(
                 .into(),
         );
     }
+    if let crate::connect_failure::ConnectFailure::UnknownCertificate(certificate) = failure {
+        // Two halves, so a narrow window doesn't break inside a pair.
+        let halves = certificate
+            .chunks(16)
+            .map(|half| {
+                half.iter()
+                    .map(|byte| format!("{byte:02X}"))
+                    .collect::<Vec<_>>()
+                    .join(":")
+            })
+            .collect::<Vec<_>>()
+            .join(":\n");
+        children.push(
+            enz_text(halves)
+                .size(TextSize::Callout)
+                .font_role(enzui_iced_theme::FontRole::Monospace)
+                .into_element(),
+        );
+        children.push(
+            enz_button(
+                crate::l10n::text("remote-failure-certificate-trust"),
+                Message::SessionTrustCertificate(pid),
+            )
+            .into_element(),
+        );
+        return children;
+    }
     let detail = detail
         .chars()
         .map(|c| if c.is_control() { ' ' } else { c })

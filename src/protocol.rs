@@ -436,6 +436,8 @@ pub enum ProtocolError {
     Auth(String),
     /// The remote requires a password and the attempt had none.
     PasswordRequired(String),
+    /// The remote's certificate, by SHA-256, is not trusted yet.
+    UnknownCertificate([u8; 32]),
     /// The attempt was refused by policy, configuration or the user, so the
     /// next identical attempt has the same answer.
     ///
@@ -457,6 +459,7 @@ impl ProtocolError {
             Self::NotSupported(_)
             | Self::Auth(_)
             | Self::PasswordRequired(_)
+            | Self::UnknownCertificate(_)
             | Self::Refused(_) => crate::reconnect::RetryDisposition::RequiresUser,
         }
     }
@@ -471,6 +474,7 @@ impl std::fmt::Display for ProtocolError {
             Self::Transport(msg) => write!(f, "transport failed: {msg}"),
             Self::Auth(msg) => write!(f, "authentication failed: {msg}"),
             Self::PasswordRequired(msg) => write!(f, "password required: {msg}"),
+            Self::UnknownCertificate(_) => f.write_str("the certificate is not trusted yet"),
             Self::Refused(msg) => f.write_str(msg),
         }
     }

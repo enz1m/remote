@@ -160,6 +160,8 @@ pub enum Message {
     SessionPasswordChanged(Uuid, String),
     /// The failed surface's one-time password was submitted.
     SessionPasswordSubmit(Uuid),
+    /// Trust the certificate shown on the failed surface and connect.
+    SessionTrustCertificate(Uuid),
     /// The failed surface's Details disclosure was toggled.
     SessionFailureDetails(Uuid, bool),
     /// A credential `set`/`delete` fired by a form save resolved.
@@ -527,6 +529,7 @@ impl enzui_iced_core::crash_report::MessageKind for Message {
             Self::PasswordFetched(..) => "PasswordFetched",
             Self::SessionPasswordChanged(..) => "SessionPasswordChanged",
             Self::SessionPasswordSubmit(..) => "SessionPasswordSubmit",
+            Self::SessionTrustCertificate(..) => "SessionTrustCertificate",
             Self::SessionFailureDetails(..) => "SessionFailureDetails",
             Self::CredentialSaveResult(..) => "CredentialSaveResult",
             Self::ProfileSecretDeleted(..) => "ProfileSecretDeleted",

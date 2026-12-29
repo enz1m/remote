@@ -7,8 +7,9 @@
 //! just because a user typed its address.
 //!
 //! The decision is made here, once, from the resolved addresses rather than the
-//! typed text, and a non-loopback destination requires an acknowledgement
-//! recorded against that profile.
+//! typed text, and plaintext to a non-loopback destination requires an
+//! acknowledgement recorded against that profile. Encryption the host offers
+//! is used without one.
 //!
 //! `localhost` is not guaranteed to be loopback (`/etc/hosts` or DNS can point it
 //! anywhere), so every resolved address is checked, the verdict is
@@ -28,6 +29,16 @@ pub fn requires_tls(profile: &crate::model::ConnectionProfile) -> bool {
         .get(TLS_KEY)
         .is_some_and(|value| value == "true")
         || profile.extra.contains_key(FINGERPRINT_KEY)
+}
+
+/// Accept exactly this certificate from the profile's host.
+pub fn pin(profile: &mut crate::model::ConnectionProfile, certificate: Fingerprint) {
+    let digits = certificate
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    profile.extra.insert(TLS_KEY.into(), "true".into());
+    profile.extra.insert(FINGERPRINT_KEY.into(), digits);
 }
 
 pub fn parse_fingerprint(text: &str) -> Option<Fingerprint> {
@@ -149,11 +160,20 @@ pub fn acknowledged(profile: &crate::model::ConnectionProfile) -> bool {
     profile.extra.get(ACK_KEY).map(String::as_str) == Some(ACK_VALUE)
 }
 
-/// Decide whether this profile may be dialled in plaintext, and to which
-/// address.
-///
-/// The one authority. Both the backend and the availability disclosure call
-/// it, so a session cannot be refused by one and offered by the other.
+/// The refusal of a plaintext session with this profile's host, if one applies.
+pub fn plaintext_refusal(
+    profile: &crate::model::ConnectionProfile,
+    exposure: Exposure,
+) -> Option<PolicyRefusal> {
+    (exposure == Exposure::Network && !acknowledged(profile)).then(|| {
+        PolicyRefusal::PlaintextNotAcknowledged {
+            host: profile.host.clone(),
+        }
+    })
+}
+
+/// Choose the address to dial. Whether the session may be plaintext is settled
+/// in the handshake by [`plaintext_refusal`], once the host says what it offers.
 pub fn admit(
     profile: &crate::model::ConnectionProfile,
     addresses: &[SocketAddr],
@@ -163,11 +183,6 @@ pub fn admit(
             host: profile.host.clone(),
         });
     };
-    if exposure == Exposure::Network && !requires_tls(profile) && !acknowledged(profile) {
-        return Err(PolicyRefusal::PlaintextNotAcknowledged {
-            host: profile.host.clone(),
-        });
-    }
     Ok(Destination { address, exposure })
 }
 
