@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.23 — 2026-12-30
+
+- Connect to another enzimOS desktop from the Connect window. The first window uses your chosen light or dark colors immediately. The app also redraws more reliably with software rendering.
+
 ## 0.1.22 — 2026-12-28
 
 - See the available connection types when adding a connection.
