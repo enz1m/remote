@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.25 — 2026-12-31
+
+- Export all profiles is available only when there are saved connections. Connections use stronger encryption where the server offers it.
+
 ## 0.1.24 — 2026-12-31
 
 - The Connect window points out a wrong port before it connects.

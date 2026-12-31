@@ -26,6 +26,9 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.25" date="2026-12-31">
+      <description><p>Export all profiles is available only when there are saved connections. Connections use stronger encryption where the server offers it.</p></description>
+    </release>
     <release version="0.1.24" date="2026-12-31">
       <description><p>The Connect window points out a wrong port before it connects.</p></description>
     </release>
