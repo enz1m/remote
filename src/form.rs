@@ -4,7 +4,7 @@
 //!
 //! * Ports are text, so half-typed input survives without a default being
 //!   invented. [`ConnectionForm::port_value`] is `None` for text that is not a
-//!   port; `"0"` is saved as `0`, a zero port being expressible intent.
+//!   port. A forward may bind port 0; a computer cannot be reached on it.
 //! * [`RuleDraft`] keeps destination text across a Local → Dynamic → Local
 //!   flip; [`RuleDraft::to_rule`] is where a dynamic forward loses it.
 //!
@@ -31,6 +31,7 @@ use crate::model::{
 /// "required" would be a lie (a `0` port is fine) and "invalid" would not tell
 /// the user what to do.
 pub const PORT_ERROR: &str = "Enter a port from 0 to 65535";
+const SERVER_PORT_ERROR: &str = "Enter a number from 1 to 65535";
 
 /// Shown under a destination host that a Local/Remote forward needs and does
 /// not have. Never shown for a Dynamic forward, which has no destination.
@@ -695,7 +696,7 @@ impl ConnectionForm {
 
     /// The port, or `None` when the text is not a port.
     pub fn port_value(&self) -> Option<u16> {
-        parse_port(&self.port)
+        parse_port(&self.port).filter(|port| *port > 0)
     }
 
     fn vnc_endpoint(&self) -> Option<(&str, u16)> {
@@ -728,7 +729,10 @@ impl ConnectionForm {
 
     /// The port field's visible error, if any.
     pub fn port_error(&self) -> Option<&'static str> {
-        self.port_value().is_none().then_some(PORT_ERROR)
+        // Until the type is known, an empty field means the usual port.
+        let usual = !self.type_known() && self.port.trim().is_empty();
+        (!usual && self.address_port().is_none() && self.port_value().is_none())
+            .then_some(SERVER_PORT_ERROR)
     }
 
     /// The canonical MAC this draft would persist: `None` when the field is
@@ -936,7 +940,7 @@ impl ConnectionForm {
 
     /// The jump host's port, or `None` when the text is not a port.
     pub fn tunnel_port_value(&self) -> Option<u16> {
-        parse_port(&self.tunnel_port)
+        parse_port(&self.tunnel_port).filter(|port| *port > 0)
     }
 
     /// The error under the jump-host port field, if any.
@@ -949,7 +953,7 @@ impl ConnectionForm {
             return None;
         }
         if self.tunnel_port_value().is_none() {
-            Some(PORT_ERROR)
+            Some(SERVER_PORT_ERROR)
         } else {
             None
         }

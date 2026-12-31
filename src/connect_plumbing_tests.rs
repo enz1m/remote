@@ -145,3 +145,32 @@ fn connecting_without_a_needed_user_name_asks_for_it_whether_or_not_it_is_saved(
         );
     }
 }
+
+#[test]
+fn a_wrong_port_is_shown_and_nothing_is_dialled() {
+    for picked in [true, false] {
+        let (mut app, _) = App::boot_with_db(Some(":memory:"));
+        app.backends.register(Arc::new(RecordingBackend::new()));
+        let _ = app.update(Message::FormOpenAdd);
+        let _ = app.update(Message::FormHostChanged("127.0.0.1".into()));
+        if picked {
+            let _ = app.update(Message::FormProtocolPicked(Protocol::Vnc));
+        }
+        for (port, wrong) in [
+            ("notaport", true),
+            ("70000", true),
+            ("0", true),
+            ("1", false),
+        ] {
+            let _ = app.update(Message::FormPortChanged(port.into()));
+            let form = app.form.as_ref().unwrap();
+            assert_eq!(form.port_error().is_some(), wrong, "{port}");
+            if wrong {
+                let _ = app.update(Message::FormConnect);
+                let new = app.form.as_ref().unwrap().new.as_ref().unwrap();
+                assert!(new.more && matches!(new.search, crate::form::TypeSearch::Idle));
+                assert!(app.dispatched_connects.is_empty());
+            }
+        }
+    }
+}

@@ -409,6 +409,7 @@ fn port_row(form: &ConnectionForm, known: bool) -> Element<'_, Message> {
             "",
             Message::FormPortChanged,
         )
+        .error(form.port_error().unwrap_or_default())
         .into_element()
 }
 
@@ -519,16 +520,17 @@ pub(crate) fn actions<'a>(
 ) -> Element<'a, Message> {
     let enz = &app.enz_theme;
     let ready = form.settled().is_some();
+    // Pressing Connect then looks for the type, or shows the wrong port.
+    let answers = !form.type_known() || form.port_error().is_some();
     let cancel = enz_button(text("remote-cancel"), Message::FormCancel)
         .kind(ButtonKind::Quiet)
         .size(ButtonSize::Md)
         .id(cancel_button_id())
         .into_element();
-    // With the type unknown, Connect looks for it first.
     let connect = enz_button(text("remote-connect"), Message::FormConnect)
         .kind(ButtonKind::Accent)
         .size(ButtonSize::Md)
-        .enabled(ready || (!form.type_known() && !form.host.trim().is_empty()))
+        .enabled(ready || (answers && !form.host.trim().is_empty()))
         .id(connect_button_id())
         .into_element();
     let mut row = enz_toolbar_row()

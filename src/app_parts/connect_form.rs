@@ -11,12 +11,19 @@ impl App {
     /// again once the form says what it will connect with, so a typed password
     /// never goes to a server nobody named.
     pub(crate) fn connect_form(&mut self) -> Task<Message> {
-        let Some(form) = self.form.as_ref() else {
+        let Some(form) = self.form.as_mut() else {
             return Task::none();
         };
-        let Some(new) = form.new.as_ref() else {
+        let wrong_port = form.port_error().is_some();
+        let Some(new) = form.new.as_mut() else {
             return Task::none();
         };
+        if wrong_port {
+            new.more = true;
+            return Task::none();
+        }
+        let save = new.save;
+        let form = &*form;
         if !form.type_known() {
             return self.find_connection_type(true);
         }
@@ -26,7 +33,6 @@ impl App {
             }
             return Task::none();
         }
-        let save = new.save;
         // The address can carry the user name, so look at the settled form.
         let Some(draft) = form.settled() else {
             return Task::none();
@@ -67,6 +73,9 @@ impl App {
         let Some(form) = self.form.as_mut() else {
             return Task::none();
         };
+        if form.port_error().is_some() {
+            return Task::none();
+        }
         let known = form.type_known();
         let port_field = form.port_touched.then(|| form.port_value()).flatten();
         let through_tunnel = form.has_tunnel();
