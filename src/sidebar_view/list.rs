@@ -17,6 +17,10 @@ pub fn grouping(app: &App) -> Grouping {
 }
 
 pub fn import_button(app: &App) -> Element<'_, Message> {
+    let has_saved = app
+        .profiles
+        .iter()
+        .any(|profile| !app.temporary_profiles.contains(&profile.id));
     let actions = [
         ("rdp", "Remote Desktop (.rdp)…", Message::ImportRdp),
         ("remmina", "Remmina profile…", Message::ImportRemmina),
@@ -25,15 +29,20 @@ pub fn import_button(app: &App) -> Element<'_, Message> {
     ]
     .into_iter()
     .map(|(id, label, message)| {
+        let enabled = id != "export" || has_saved;
         ActionItem::command(
-            Descriptor::new(id),
-            Action::new(id, message).with_label(match label {
-                "Remote Desktop (.rdp)…" => crate::l10n::text("remote-remote-desktop-rdp"),
-                "Remmina profile…" => crate::l10n::text("remote-remmina-profile"),
-                "Remote profiles (.json)…" => crate::l10n::text("remote-remote-profiles-json"),
-                "Export all profiles…" => crate::l10n::text("remote-export-all-profiles"),
-                _ => label.to_owned(),
-            }),
+            Descriptor::new(id).with_enabled(enabled),
+            Action::new(id, message)
+                .with_enabled(enabled)
+                .with_label(match label {
+                    "Remote Desktop (.rdp)…" => crate::l10n::text("remote-remote-desktop-rdp"),
+                    "Remmina profile…" => crate::l10n::text("remote-remmina-profile"),
+                    "Remote profiles (.json)…" => {
+                        crate::l10n::text("remote-remote-profiles-json")
+                    }
+                    "Export all profiles…" => crate::l10n::text("remote-export-all-profiles"),
+                    _ => label.to_owned(),
+                }),
         )
     })
     .collect();
