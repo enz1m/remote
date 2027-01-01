@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.26 — 2027-01-01
+
+- Menus and controls follow your desktop appearance more closely.
+
 ## 0.1.25 — 2026-12-31
 
 - Export all profiles is available only when there are saved connections. Connections use stronger encryption where the server offers it.
