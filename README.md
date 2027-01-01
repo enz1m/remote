@@ -141,3 +141,7 @@ every server, codec or device. See [contributing](CONTRIBUTING.md).
 
 Licensed under [AGPL-3.0-or-later](LICENSE). Preserved original notices are in
 [LICENSES](LICENSES/); dependencies retain their own licenses in their source repositories.
+
+## Community
+
+Questions, ideas or something to show? Join the [enzimOS forum](https://forum.enzim.dev).
